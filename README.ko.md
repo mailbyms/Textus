@@ -1,3 +1,20 @@
+## 소스에서 빌드
+
+macOS, Windows, Linux 모두 같은 명령을 사용합니다. 먼저 Node.js 22 이상과 Rust(rustup 사용), 그리고 플랫폼별 빌드 도구를 설치하세요.
+
+- **macOS:** Xcode Command Line Tools (`xcode-select --install`).
+- **Windows:** Microsoft C++ Build Tools(“Desktop development with C++” 워크로드) 및 WebView2(Windows 10/11 기본 제공).
+- **Linux(Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`.
+
+```sh
+git clone https://github.com/CatVinci-Studio/Textus.git
+cd Textus
+npm install
+npm run tauri build
+```
+
+설치 프로그램은 `src-tauri/target/release/bundle/`에 생성됩니다. 개발 중 핫 리로드가 필요하면 `npm run tauri dev`를 사용하세요.
+
 <p align="center">
   <img src="src-tauri/icons/icon.png" alt="Textus" width="120" height="120" />
 </p>

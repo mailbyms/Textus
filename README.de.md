@@ -1,3 +1,20 @@
+## Aus Quelltext bauen
+
+Auf macOS, Windows und Linux gilt derselbe Befehl. Installieren Sie zuerst Node.js 22 oder neuer und Rust (über rustup) sowie die Build-Werkzeuge der jeweiligen Plattform:
+
+- **macOS:** Xcode Command Line Tools (`xcode-select --install`).
+- **Windows:** Microsoft C++ Build Tools (Workload „Desktop development with C++“) und WebView2 (in Windows 10/11 bereits enthalten).
+- **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`.
+
+```sh
+git clone https://github.com/CatVinci-Studio/Textus.git
+cd Textus
+npm install
+npm run tauri build
+```
+
+Die Installationspakete liegen anschließend in `src-tauri/target/release/bundle/`. Für die Entwicklung mit Hot Reload nutzen Sie `npm run tauri dev`.
+
 <p align="center">
   <img src="src-tauri/icons/icon.png" alt="Textus" width="120" height="120" />
 </p>

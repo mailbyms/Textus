@@ -1,3 +1,20 @@
+## 從原始碼編譯
+
+macOS、Windows、Linux 使用同一條指令。先安裝 Node.js 22 或更新版本與 Rust（透過 rustup），以及各平台的建置工具：
+
+- **macOS：** Xcode Command Line Tools（`xcode-select --install`）。
+- **Windows：** Microsoft C++ Build Tools（「Desktop development with C++」工作負載）與 WebView2（Windows 10/11 已內建）。
+- **Linux（Debian/Ubuntu）：** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`。
+
+```sh
+git clone https://github.com/CatVinci-Studio/Textus.git
+cd Textus
+npm install
+npm run tauri build
+```
+
+安裝檔會產生在 `src-tauri/target/release/bundle/`。開發時需要熱重載，可用 `npm run tauri dev`。
+
 <p align="center">
   <img src="src-tauri/icons/icon.png" alt="Textus" width="120" height="120" />
 </p>

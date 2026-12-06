@@ -1,6 +1,23 @@
 <!-- The English README is the reference: every README.<lang>.md follows its
-     structure section by section (scripts/check-readmes.mjs): hero, download,
-     writing, Textus AI, plugins, questions. -->
+     structure section by section (scripts/check-readmes.mjs): build, hero,
+     download, writing, Textus AI, plugins, questions. -->
+
+## Build from source
+
+The same command works on macOS, Windows and Linux. Install Node.js 22 or later and Rust (via rustup) first, plus the platform's build tools:
+
+- **macOS:** Xcode Command Line Tools (`xcode-select --install`).
+- **Windows:** Microsoft C++ Build Tools (the "Desktop development with C++" workload) and WebView2 (already in Windows 10/11).
+- **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`.
+
+```sh
+git clone https://github.com/CatVinci-Studio/Textus.git
+cd Textus
+npm install
+npm run tauri build
+```
+
+Installers are written to `src-tauri/target/release/bundle/`. For a development build with hot reload, use `npm run tauri dev`.
 
 <p align="center">
   <img src="src-tauri/icons/icon.png" alt="Textus" width="120" height="120" />

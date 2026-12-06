@@ -1,3 +1,20 @@
+## Сборка из исходников
+
+На macOS, Windows и Linux используется одна и та же команда. Сначала установите Node.js 22 или новее и Rust (через rustup), а также инструменты сборки для вашей платформы:
+
+- **macOS:** Xcode Command Line Tools (`xcode-select --install`).
+- **Windows:** Microsoft C++ Build Tools (рабочая нагрузка «Desktop development with C++») и WebView2 (уже входит в Windows 10/11).
+- **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`.
+
+```sh
+git clone https://github.com/CatVinci-Studio/Textus.git
+cd Textus
+npm install
+npm run tauri build
+```
+
+Установщики создаются в каталоге `src-tauri/target/release/bundle/`. Для разработки с горячей перезагрузкой используйте `npm run tauri dev`.
+
 <p align="center">
   <img src="src-tauri/icons/icon.png" alt="Textus" width="120" height="120" />
 </p>

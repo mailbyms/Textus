@@ -1,3 +1,20 @@
+## Compilar desde el código
+
+El mismo comando sirve en macOS, Windows y Linux. Instala primero Node.js 22 o posterior y Rust (mediante rustup), además de las herramientas de compilación de cada plataforma:
+
+- **macOS:** Xcode Command Line Tools (`xcode-select --install`).
+- **Windows:** Microsoft C++ Build Tools (la carga de trabajo "Desktop development with C++") y WebView2 (ya incluido en Windows 10/11).
+- **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`.
+
+```sh
+git clone https://github.com/CatVinci-Studio/Textus.git
+cd Textus
+npm install
+npm run tauri build
+```
+
+Los instaladores se generan en `src-tauri/target/release/bundle/`. Para desarrollo con recarga en caliente, usa `npm run tauri dev`.
+
 <p align="center">
   <img src="src-tauri/icons/icon.png" alt="Textus" width="120" height="120" />
 </p>

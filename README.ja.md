@@ -1,3 +1,20 @@
+## ソースからビルド
+
+macOS、Windows、Linux では同じコマンドを使います。あらかじめ Node.js 22 以降と Rust（rustup 経由）、および各プラットフォームのビルドツールをインストールしてください。
+
+- **macOS:** Xcode Command Line Tools（`xcode-select --install`）。
+- **Windows:** Microsoft C++ Build Tools（「Desktop development with C++」ワークロード）と WebView2（Windows 10/11 に標準搭載）。
+- **Linux（Debian/Ubuntu）:** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`。
+
+```sh
+git clone https://github.com/CatVinci-Studio/Textus.git
+cd Textus
+npm install
+npm run tauri build
+```
+
+インストーラーは `src-tauri/target/release/bundle/` に出力されます。開発中にホットリロードを使う場合は `npm run tauri dev` を実行してください。
+
 <p align="center">
   <img src="src-tauri/icons/icon.png" alt="Textus" width="120" height="120" />
 </p>
