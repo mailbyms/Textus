@@ -57,14 +57,8 @@
   background: transparent;
 }
 
-/* Centred on a whole pixel: WebKitGTK resamples a focused textarea's layer
-   at x.5 and the text goes soft. Behind @supports, since an engine without
-   round() would compute it to 0. */
-@supports (padding-left: round(down, 1px, 1px)) {
-  .source-view .cm-scroller {
-    padding-left: round(down, var(--source-gutter), 1px);
-  }
-}
+/* No round() here: in WebKit it computes a gutter holding a percentage to
+   0, which drops the left padding while the shorthand's top padding stays. */
 
 .source-view .cm-content {
   padding: 0;

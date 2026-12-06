@@ -113,6 +113,24 @@ test.beforeEach(async ({ page }) => {
   await openDoc(page);
 });
 
+test("source mode keeps the document column's left inset", async ({ page }) => {
+  await page.evaluate(() =>
+    (
+      window as unknown as { __devEmitTauriEvent: (name: string) => void }
+    ).__devEmitTauriEvent("menu-toggle-source-mode"),
+  );
+  const scroller = page.locator(
+    '[data-active-tab="true"] .source-view .cm-scroller',
+  );
+  await expect(scroller).toBeAttached();
+  // WebKit used to compute the round() over a percentage gutter to 0, so the
+  // source text sat against the pane while the rendered column kept its 1.5rem.
+  const inset = await scroller.evaluate((el) =>
+    parseFloat(getComputedStyle(el).paddingLeft),
+  );
+  expect(inset).toBeGreaterThanOrEqual(24);
+});
+
 test("a click on each kind of link shows its Markdown, and leaving shows the link", async ({
   page,
 }) => {
