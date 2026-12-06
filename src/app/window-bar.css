@@ -360,6 +360,15 @@
   padding: 4px;
 }
 
+/* The word count is a readout like the large-document badge, not a label on
+   a control: without this it inherited the browser's 16px and the bar's
+   full-strength text, and outweighed the title and the AI button beside it. */
+.word-count {
+  font-size: var(--text-caption);
+  color: var(--ui-muted);
+  white-space: nowrap;
+}
+
 /* Shown while ghost text, grammar check and live Mermaid preview are paused
    for a large document. */
 .large-doc-badge {
