@@ -1,14 +1,10 @@
-<!-- The English README is the reference: every README.<lang>.md follows its
-     structure section by section (scripts/check-readmes.mjs): build, hero,
-     download, writing, Textus AI, plugins, questions. -->
+## 从源码编译
 
-## Build from source
+macOS、Windows、Linux 使用同一条命令。先安装 Node.js 22 或更高版本和 Rust（通过 rustup），以及各平台的构建工具：
 
-The same command works on macOS, Windows and Linux. Install Node.js 22 or later and Rust (via rustup) first, plus the platform's build tools:
-
-- **macOS:** Xcode Command Line Tools (`xcode-select --install`).
-- **Windows:** Microsoft C++ Build Tools (the "Desktop development with C++" workload) and WebView2 (already in Windows 10/11).
-- **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`.
+- **macOS：** Xcode Command Line Tools（`xcode-select --install`）。
+- **Windows：** Microsoft C++ Build Tools（“Desktop development with C++”工作负载）和 WebView2（Windows 10/11 已自带）。
+- **Linux（Debian/Ubuntu）：** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`。
 
 ```sh
 git clone https://github.com/CatVinci-Studio/Textus.git
@@ -17,7 +13,7 @@ npm install
 npm run tauri build
 ```
 
-Installers are written to `src-tauri/target/release/bundle/`. For a development build with hot reload, use `npm run tauri dev`.
+安装包生成在 `src-tauri/target/release/bundle/`。开发时需要热重载，可用 `npm run tauri dev`。
 
 <p align="center">
   <img src="src-tauri/icons/icon.png" alt="Textus" width="120" height="120" />
@@ -26,33 +22,21 @@ Installers are written to `src-tauri/target/release/bundle/`. For a development 
 <h1 align="center">Textus</h1>
 
 <p align="center">
-  <strong>The next-generation Markdown editor.</strong><br>
-  You hold the pen. AI keeps your ink flowing.
+  <strong>下一代 Markdown 编辑器</strong><br>
+  下笔成章，AI 研墨
 </p>
 
 <p align="center">
-  <a href="https://textus.md"><strong>Website</strong></a> ·
-  <a href="https://github.com/CatVinci-Studio/Textus/releases/latest"><strong>Download</strong></a>
-</p>
-
-<p align="center">
-  English ·
-  <a href="./README.zh.md">简体中文</a> ·
-  <a href="./README.zh-Hant.md">繁體中文</a> ·
-  <a href="./README.ja.md">日本語</a> ·
-  <a href="./README.ko.md">한국어</a> ·
-  <a href="./README.es.md">Español</a> ·
-  <a href="./README.fr.md">Français</a> ·
-  <a href="./README.de.md">Deutsch</a> ·
-  <a href="./README.ru.md">Русский</a> ·
-  <a href="./README.pt.md">Português</a>
+  <a href="https://textus.md"><strong>官网</strong></a> ·
+  <a href="https://github.com/CatVinci-Studio/Textus/releases/latest"><strong>下载</strong></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/CatVinci-Studio/Textus/releases/latest"><img alt="version" src="https://img.shields.io/github/v/release/CatVinci-Studio/Textus"></a>
   <a href="./LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-yellow"></a>
   <a href="https://github.com/CatVinci-Studio/Textus/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/CatVinci-Studio/Textus/ci.yml?branch=main&label=CI"></a>
-  <a href="https://textus.md/discord"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://textus.md/qq"><img alt="QQ" src="https://img.shields.io/badge/QQ-1128285004-12B7F5?logo=qq&logoColor=white"></a>
+  <a href="https://textus.md/wechat"><img alt="WeChat" src="https://img.shields.io/badge/WeChat-group-07C160?logo=wechat&logoColor=white"></a>
   <a href="https://github.com/jaywcjlove/awesome-mac"><img alt="Awesome Mac" src="https://img.shields.io/badge/Awesome-Mac-FC60A8?logo=awesomelists&logoColor=white"></a>
 </p>
 
@@ -60,127 +44,128 @@ Installers are written to `src-tauri/target/release/bundle/`. For a development 
   <a href="https://trendshift.io/repositories/307610?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-307610" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/307610/daily?language=TypeScript" alt="CatVinci-Studio%2FTextus | Trendshift" width="250" height="55"/></a>
 </p>
 
-https://github.com/user-attachments/assets/f366f282-e3f9-43d9-9a29-edb6d1ace3f5
+https://github.com/user-attachments/assets/56473ad9-5cb0-4608-b3c8-30882420edcd
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=k_ew9TRljz0">Watch on YouTube</a> ·
-  <a href="https://www.bilibili.com/video/BV19LJb6WEWb">Bilibili</a>
+  <a href="https://www.bilibili.com/video/BV19LJb6WEWb">在 B 站观看</a> ·
+  <a href="https://www.youtube.com/watch?v=k_ew9TRljz0">YouTube</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/readme/en/hero.png" alt="Textus with Hamlet and the reader’s notes on it open. Textus AI tightens the notes sentence by sentence, each change in the margin, and pins a review note beside the play." width="860" /><br>
-  <sub><i>Hamlet</i>, William Shakespeare</sub>
+  <img src="docs/images/readme/zh/hero.png" alt="Textus 打开着《红楼梦》和一段读书笔记，Textus AI 逐句精简笔记，每处修改都在页边，并在原文旁钉上审阅批注" width="860" /><br>
+  <sub>《红楼梦》曹雪芹</sub>
 </p>
 
-## Get Textus
+## 开始使用 Textus
 
-Free and open source, under the MIT license.
+免费开源，采用 MIT 协议。
 
-| Platform              | Download                                                                                              | Other ways to install                                                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| macOS · Apple Silicon | [Download .dmg](https://github.com/CatVinci-Studio/Textus/releases/latest)                            | Homebrew: `brew install --cask textus`                                              |
-| macOS · Intel         | [Download .dmg](https://github.com/CatVinci-Studio/Textus/releases/latest)                            | Homebrew: `brew install --cask textus`                                              |
-| Windows · x64         | [Download .exe](https://github.com/CatVinci-Studio/Textus/releases/latest)                            | —                                                                                   |
-| Linux · x64           | [Download .AppImage](https://github.com/CatVinci-Studio/Textus/releases/latest) · Also as .deb · .rpm | Arch Linux: the [`[catvinci]` repository](https://github.com/CatVinci-Studio/arch-repo) |
+| 平台               | 下载                                                                                         | 其他安装方式                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| macOS · Apple 芯片 | [下载 .dmg](https://github.com/CatVinci-Studio/Textus/releases/latest)                       | Homebrew：`brew install --cask textus`                                  |
+| macOS · Intel    | [下载 .dmg](https://github.com/CatVinci-Studio/Textus/releases/latest)                       | Homebrew：`brew install --cask textus`                                  |
+| Windows · x64    | [下载 .exe](https://github.com/CatVinci-Studio/Textus/releases/latest)                       | —                                                                      |
+| Linux · x64      | [下载 .AppImage](https://github.com/CatVinci-Studio/Textus/releases/latest) · 另有 .deb · .rpm | Arch Linux：[`[catvinci]` 软件源](https://github.com/CatVinci-Studio/arch-repo) |
 
-> iPhone and iPad: on the App Store soon (not yet in mainland China).
+> iPhone 与 iPad 版即将在 App Store 上架（暂不支持中国大陆）。
 
-Beta: in **Settings › General › About Textus**, set **Update channel** to **Beta**.
+测试版：在 **设置 › 通用 › 关于 Textus** 中把 **更新通道** 改为 **测试版**。
 
-## Writing
+## 写作
 
-What you see is what you get, laid out with Markdown as you type. Export to PDF, Word, HTML and more.
+所见即所得，使用 Markdown 快速排版。支持多种导出格式，包括 PDF、Word、HTML。
 
 <p align="center">
-  <img src="docs/images/readme/en/markdown.webp" alt="A document using every kind of Markdown mark - headings, bold and italic, quotes, lists, tasks, links, a note - all laid out" width="860" />
+  <img src="docs/images/readme/zh/markdown.webp" alt="一篇文档里用到了全部 Markdown 标记：标题、粗体斜体、引用、列表、任务、链接、脚注，都已排好" width="860" />
 </p>
 
-| Code blocks | Tables |
+| 代码块 | 表格 |
 | :---: | :---: |
-| <img src="docs/images/readme/en/code.webp" alt="A code block, coloured for its language" width="420" /> | <img src="docs/images/readme/en/table.webp" alt="A table, its columns lined up" width="420" /> |
-| **Math** | **Diagrams** |
-| <img src="docs/images/readme/en/formula.webp" alt="Formulas drawn as you type them" width="420" /> | <img src="docs/images/readme/en/diagram.webp" alt="A Mermaid flowchart" width="420" /> |
+| <img src="docs/images/readme/zh/code.webp" alt="带语言高亮和行号的代码块" width="420" /> | <img src="docs/images/readme/zh/table.webp" alt="自动对齐的表格" width="420" /> |
+| **数学公式** | **图像渲染** |
+| <img src="docs/images/readme/zh/formula.webp" alt="边打边出的数学公式" width="420" /> | <img src="docs/images/readme/zh/diagram.webp" alt="Mermaid 流程图和插图" width="420" /> |
 
 ## Textus AI
 
-Works with online and local LLMs alike - AI that speeds your writing along.
+支持在线、本地等多种 LLM 模型服务，让 AI 加速你的写作进程。
 
-| Continuation | Typos and grammar | Proposed edits |
+| 续写 | 错字与语病 | 修改提议 |
 | :---: | :---: | :---: |
-| <img src="docs/images/readme/en/ai-continue.webp" alt="The next words in grey when you pause; Tab takes them" width="280" /> | <img src="docs/images/readme/en/ai-grammar.webp" alt="A slip underlined, fixed with Alt+Enter" width="280" /> | <img src="docs/images/readme/en/ai-revise.webp" alt="Edits sentence by sentence, each with its reason" width="280" /> |
-| **Review comments** | **Slash skills** | **Any model** |
-| <img src="docs/images/readme/en/ai-review.webp" alt="A comment pinned to its sentence" width="280" /> | <img src="docs/images/readme/en/ai-skills.webp" alt="The skills menu, opened with /" width="280" /> | <img src="docs/images/readme/en/ai-models.webp" alt="Choosing a provider in Settings" width="280" /> |
+| <img src="docs/images/readme/zh/ai-continue.webp" alt="停笔时出现灰色的下文，按 Tab 收下" width="280" /> | <img src="docs/images/readme/zh/ai-grammar.webp" alt="错字和语病被标出，按 Alt+Enter 修正" width="280" /> | <img src="docs/images/readme/zh/ai-revise.webp" alt="逐句的修改提议，各附理由" width="280" /> |
+| **审阅批注** | **斜杠技能** | **任选模型** |
+| <img src="docs/images/readme/zh/ai-review.webp" alt="批注钉在对应的句子旁" width="280" /> | <img src="docs/images/readme/zh/ai-skills.webp" alt="输入 / 调出技能菜单" width="280" /> | <img src="docs/images/readme/zh/ai-models.webp" alt="在设置里选择模型服务" width="280" /> |
 
-## Plugins
+## 插件
 
-Not just writing: plugins add whatever else you need.
+不仅是写作，通过插件来实现更多功能。
 
-| Graph View | Vim |
+| 关系图谱 | Vim |
 | :---: | :---: |
-| <img src="docs/images/readme/en/plugin-graph.webp" alt="Notes and their links drawn as a graph" width="420" /> | <img src="docs/images/readme/en/plugin-vim.webp" alt="Vim's flash labels and its mode in the window bar" width="420" /> |
-| **Quick Preview** | **Version History** |
-| <img src="docs/images/readme/en/plugin-preview.webp" alt="Resting on a link shows that note in a card" width="420" /> | <img src="docs/images/readme/en/plugin-history.webp" alt="A note's earlier versions beside it" width="420" /> |
+| <img src="docs/images/readme/zh/plugin-graph.webp" alt="笔记和链接画成的关系图谱" width="420" /> | <img src="docs/images/readme/zh/plugin-vim.webp" alt="Vim 的普通模式和命令面板" width="420" /> |
+| **浮动卡片** | **版本历史** |
+| <img src="docs/images/readme/zh/plugin-preview.webp" alt="停在链接上，卡片显示那篇笔记" width="420" /> | <img src="docs/images/readme/zh/plugin-history.webp" alt="一篇文档的历史版本和差异" width="420" /> |
 
-Mind maps, Marp slides, Kanban boards, PDF and Word in a tab, Zotero citations, charts of every kind and more are in **Settings › Extensions**, on the computer and on iPhone and iPad.
+还有思维导图、Marp 幻灯片、看板、PDF 与 Word 阅读、Zotero 引用、各类图表等，都在 **设置 › 扩展**，电脑和 iPhone、iPad 上都能用。
 
-Many plugins also hand Textus AI their own tools, so you can ask for what they do in a conversation. The plugins are in [textus-plugins](https://github.com/CatVinci-Studio/textus-plugins) and the themes in [textus-themes](https://github.com/CatVinci-Studio/textus-themes), where you can share your own.
+不少插件还会把自己的功能交给 Textus AI，在对话里直接让它去做就行。插件在 [textus-plugins](https://github.com/CatVinci-Studio/textus-plugins)，主题在 [textus-themes](https://github.com/CatVinci-Studio/textus-themes)，也欢迎分享你自己的主题。
 
-## Questions
+## 常见问题
 
 <details>
-<summary><strong>Is Textus free?</strong></summary>
+<summary><strong>Textus 免费吗？</strong></summary>
 
-Yes. It is free and open source under the MIT license, with no account and no subscription. If you use Textus AI, your provider bills you directly, or not at all with a local model.
+免费。Textus 以 MIT 协议开源，不需要账号，也没有订阅。如果使用 Textus AI，费用由你选择的服务商直接结算；使用本地模型则完全免费。
 
 </details>
 
 <details>
-<summary><strong>Which platforms does it run on?</strong></summary>
+<summary><strong>支持哪些平台？</strong></summary>
 
-macOS (Apple Silicon and Intel), Windows and Linux, and iPhone and iPad from the App Store (not yet in mainland China).
-
-</details>
-
-<details>
-<summary><strong>How much memory does it use?</strong></summary>
-
-We care a great deal about memory and measure it in every release. A window takes about 110 MB, and each further window about 55 MB more. Plugins load only when they are used, and a web page left in the background is let go and loads again when you come back to it.
+支持 macOS（Apple 芯片和 Intel）、Windows 和 Linux，iPhone 与 iPad 版在 App Store 提供（暂不支持中国大陆）。
 
 </details>
 
 <details>
-<summary><strong>Do I need an AI account?</strong></summary>
+<summary><strong>占用内存多吗？</strong></summary>
 
-No. The editor works fully without AI. For Textus AI, connect a provider of your own: sign in with ChatGPT or Claude, add an API key, or run a local model with Ollama.
-
-</details>
-
-<details>
-<summary><strong>Does it work offline?</strong></summary>
-
-The editor does, completely. Textus AI needs your provider, unless you run a local model.
+我们非常在乎内存占用，每个版本都会实测。打开一个窗口约 110 MB，每多开一个窗口约多 55 MB。插件用到时才加载；网页标签放在后台久了会自动释放，回来时再重新打开。
 
 </details>
 
 <details>
-<summary><strong>Is it plain Markdown? What can I export?</strong></summary>
+<summary><strong>需要 AI 账号吗？</strong></summary>
 
-Yes: plain .md files, with tables, task lists, footnotes, math and Mermaid. You can export to PDF, Word, HTML and more.
+不需要。不用 AI，编辑器的全部功能照样可用。想用 Textus AI，就接入你自己的服务商：用 ChatGPT 或 Claude 账号登录、填入 API Key，或用 Ollama 运行本地模型。
 
 </details>
 
-## Community
+<details>
+<summary><strong>可以离线使用吗？</strong></summary>
 
-- [Discord](https://textus.md/discord): announcements, help and feedback, in English.
-- Chinese-speaking: [QQ group](https://textus.md/qq) (1128285004) · [WeChat group](https://textus.md/wechat)
+编辑器完全可以离线使用。Textus AI 需要连接你的服务商，运行本地模型时则无需联网。
 
-Bug reports and feature requests are welcome in [GitHub Issues](https://github.com/CatVinci-Studio/Textus/issues).
+</details>
 
-## Roadmap and contributing
+<details>
+<summary><strong>是标准 Markdown 吗？能导出什么格式？</strong></summary>
 
-[ROADMAP.md](ROADMAP.md) shows where Textus is heading. To build Textus, run the checks or open a pull request, start with [CONTRIBUTING.md](CONTRIBUTING.md); AI coding assistants follow [AGENTS.md](AGENTS.md). Discussions are welcome in English or Chinese.
+是的，就是普通的 .md 文件，支持表格、任务列表、脚注、公式和 Mermaid。可以导出为 PDF、Word、HTML 等格式。
 
-## Star history
+</details>
+
+## 社区
+
+- [QQ 群](https://textus.md/qq)：1128285004
+- [微信群](https://textus.md/wechat)：扫码加入
+- [Discord](https://textus.md/discord)：英文交流
+
+bug 反馈和功能建议也欢迎提到 [GitHub Issues](https://github.com/CatVinci-Studio/Textus/issues)。
+
+## 路线图与参与开发
+
+Textus 接下来的方向见 [路线图](ROADMAP.zh.md)。想自己构建 Textus、运行检查或提交 PR，请从 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）开始；AI 编程助手请遵循 [AGENTS.md](AGENTS.md)。讨论可以用中文或英文。
+
+## Star 增长趋势
 
 <a href="https://star-history.com/#CatVinci-Studio/Textus&Date">
   <picture>
@@ -189,6 +174,6 @@ Bug reports and feature requests are welcome in [GitHub Issues](https://github.c
   </picture>
 </a>
 
-## License
+## 许可证
 
 [MIT](./LICENSE) © CatVinci Studio

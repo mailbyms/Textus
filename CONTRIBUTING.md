@@ -117,7 +117,6 @@ crate embeds it.
 | ESLint (`npm run lint`)              | The import layers, and Tauri only behind `src/platform/` ([architecture.md](docs/dev/architecture.md#layers)) |
 | vitest (`npm test`)                  | Unit and editor tests, the save round trip, the docs' facts held to the code                                  |
 | Prettier (`npm run format:check`)    | Formatting                                                                                                    |
-| `scripts/check-readmes.mjs`          | The README's translations keep the English one's headings, code blocks and links                              |
 | `scripts/check-code-shape.mjs`       | 600 lines a file, 8 hooks a component, no provider id compared outside its adapter                            |
 | `scripts/check-cycles.mjs`           | No import cycles                                                                                              |
 | `scripts/check-duplicates.mjs`       | No run of code copied instead of shared (jscpd); the copies there today are listed and may only go            |
@@ -321,9 +320,8 @@ Pull requests then never change the same lines, so one merged before yours
 doesn't send yours back for a rebase. The release collects the fragments
 into `docs/releases/X.Y.Z.md` ([releasing.md](docs/dev/releasing.md)).
 
-The README (`README.md` and its nine translations) is for users. Its
-translations keep the English file's headings, code blocks and links;
-`scripts/check-readmes.mjs` checks that.
+The README (`README.md`) is for users. It is written in Chinese; there are no
+translations to keep in step.
 
 ## Stuck?
 
