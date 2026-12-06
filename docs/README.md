@@ -2,8 +2,7 @@
 
 Start with [CONTRIBUTING.md](../CONTRIBUTING.md): setup, the checks to
 run, code style and the writing rules. [AGENTS.md](../AGENTS.md) is the
-index and hard rules for AI coding assistants; [ROADMAP.md](../ROADMAP.md)
-shows where the project is heading.
+index and hard rules for AI coding assistants.
 
 ## Developing (`dev/`)
 
