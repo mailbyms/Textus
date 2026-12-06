@@ -59,9 +59,9 @@ declare global {
       fragment?: string;
     }
 
-    /** Where something opens: a tab of its own (the default), the pane
-     *  beside the one in front (splitting the window if it isn't), or in
-     *  place of the tab in front. */
+    /** Where something opens. One window shows one document: every value
+     *  takes the place of the document on screen, and nothing is split or
+     *  kept beside it. Kept so plugins written before that still run. */
     type Where = "tab" | "beside" | "current";
 
     /** What `exports.activate` is given. */
@@ -201,8 +201,9 @@ declare global {
        *  "textus.insertBlock" with a Format menu block at the caret - "h1"
        *  to "h6", "paragraph", "bullet-list", "ordered-list", "task-list",
        *  "blockquote", "code-block", "math-block", "rule" or "table".
-       *  "textus.showFolder" with a folder's path inside the open one shows
-       *  it in the sidebar, as double-clicking it does (1.3.12).
+       *  "textus.showFolder" with a folder's path once showed it in the
+       *  sidebar (1.3.12); the sidebar has no folder tree now, so it is
+       *  accepted and does nothing.
        *  "textus.offerPlugin" with { id } suggests an official plugin from
        *  the market: a card at the bottom right with its name. It never
        *  blocks editing and stays until the user acts; its permissions are
@@ -349,8 +350,8 @@ declare global {
         viewId: string,
         options?: { where?: Where; title?: string; state?: unknown },
       ): Promise<void>;
-      /** Opens the sidebar on a tab: a plugin's sidebar tab id, or `tree`
-       *  (Files) or `outline`. From 1.3.10. */
+      /** Opens the sidebar on a tab: a plugin's sidebar tab id or
+       *  `outline`. From 1.3.10. */
       showSidebarTab(id: string): Promise<void>;
       /** A web page in a tab, for a host the plugin was granted. */
       openWebPage(
@@ -366,9 +367,9 @@ declare global {
       openExternal(url: string): Promise<void>;
       activeTab(): Promise<TabInfo | null>;
       tabs(): Promise<TabInfo[]>;
-      /** How the panes run at the outermost, side by side ("row") or
-       *  one above the other ("column"), and the tab each pane shows, in
-       *  reading order; or one. */
+      /** No panes since the window shows one document:
+       *  `{ direction: null, panes: [] }`. The call stays for plugins
+       *  written before that. */
       split(): Promise<{
         direction: "row" | "column" | null;
         panes: string[];
@@ -1251,8 +1252,7 @@ declare global {
     }
 
     interface PanelsState {
-      /** `tab`: the sidebar tab's id ("tree" for the files, "outline", or a
-       *  plugin's view id). */
+      /** `tab`: the sidebar tab's id ("outline", or a plugin's view id). */
       sidebar: { open: boolean; tab: string };
       ai: { open: boolean };
     }

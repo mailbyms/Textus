@@ -291,7 +291,7 @@ async function isolate(targets: Locator[]): Promise<() => Promise<void>> {
   const style = await targets[0].page().addStyleTag({
     content: `
       [data-active-tab="true"] .ProseMirror > *${keep},
-      .window-bar, .tab-bar, .shots-traffic-lights,
+      .window-bar, .shots-traffic-lights,
       [class*="review-bar"], [class*="notes-bar"] { visibility: hidden !important; }
       .ProseMirror { caret-color: transparent !important; }
     `,

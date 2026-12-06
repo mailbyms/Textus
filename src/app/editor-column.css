@@ -1,3 +1,9 @@
+/* The window's one document: the slot is a handle, not a box, so its editor
+   fills the document column as a tab's did. */
+.document-slot {
+  display: contents;
+}
+
 /* An outline jump lands the heading clear of the window bar. */
 .editor-content .ProseMirror > :is(h1, h2, h3, h4, h5, h6) {
   scroll-margin-top: 44px;

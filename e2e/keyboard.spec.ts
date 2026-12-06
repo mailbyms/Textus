@@ -3,9 +3,9 @@ import { emit, mockInvoke, openApp, pasteMarkdown, END } from "./helpers";
 
 /**
  * The window without a mouse: F6 through the regions and back to the
- * caret, the arrow keys in the sidebar's trees, the tab strip and the
- * context menu, Escape closing what is on top and the focus going back,
- * and Textus AI's changes stepped through and decided from the keyboard.
+ * caret, the arrow keys in the sidebar's outline and the context menu,
+ * Escape closing what is on top and the focus going back, and Textus AI's
+ * changes stepped through and decided from the keyboard.
  */
 
 /** Long enough between its headings that a jump to one scrolls. */
@@ -26,13 +26,10 @@ async function open(page: Page, storage: Record<string, string> = {}) {
   await openApp(page, { settings: { language: "en" }, storage });
 }
 
-async function openFolder(page: Page) {
-  await page.evaluate(() => {
-    (window as unknown as { __devPickFolder: string }).__devPickFolder =
-      "/work/notes";
-  });
-  await emit(page, "menu-open-folder");
-  await expect(page.getByRole("tree", { name: "Files" })).toBeVisible();
+/** The sidebar shown, its outline its first tab. */
+async function showSidebar(page: Page) {
+  await emit(page, "menu-toggle-sidebar");
+  await expect(page.locator(".sidebar-tab").first()).toBeVisible();
 }
 
 /** Where the focus is: the closest named region or control. */
@@ -44,7 +41,7 @@ test("F6 and Shift+F6 go round the regions and back to the caret", async ({
   page,
 }) => {
   await open(page, { "textus-agent-panel-open": "1" });
-  await openFolder(page);
+  await showSidebar(page);
   await page.locator(editor).click();
   await page.keyboard.type("Hello");
   const order = [".agent-panel", ".window-bar", ".sidebar", editor];
@@ -61,40 +58,11 @@ test("F6 and Shift+F6 go round the regions and back to the caret", async ({
   }
 });
 
-test("the file tree walks with the arrow keys, opens folders and files", async ({
-  page,
-}) => {
-  await open(page);
-  await openFolder(page);
-  const tree = page.getByRole("tree", { name: "Files" });
-  // One stop in the tab order.
-  await expect(tree.locator('[role="treeitem"][tabindex="0"]')).toHaveCount(1);
-  const novel = tree.getByRole("treeitem", { name: "novel" });
-  await novel.focus();
-  await expect(novel).toHaveAttribute("aria-expanded", "false");
-  await page.keyboard.press("ArrowRight");
-  await expect(novel).toHaveAttribute("aria-expanded", "true");
-  await page.keyboard.press("ArrowRight");
-  await expect(tree.getByRole("treeitem", { name: "ch1.md" })).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
-  await expect(novel).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
-  await expect(novel).toHaveAttribute("aria-expanded", "false");
-  await page.keyboard.press(END);
-  await expect(tree.getByRole("treeitem", { name: "b.md" })).toBeFocused();
-  await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("Enter");
-  await expect(page.locator(`${editor} h1`)).toContainText("Alpha");
-  await expect(tree.getByRole("treeitem", { name: "a.md" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-});
-
 test("the outline folds and jumps from the keyboard", async ({ page }) => {
   await open(page);
-  await openFolder(page);
-  await page.getByRole("treeitem", { name: "a.md" }).click();
+  await emit(page, "menu-open-recent", "/work/notes/a.md");
+  await expect(page.locator(`${editor} h1`)).toContainText("Alpha");
+  await showSidebar(page);
   await page.getByRole("button", { name: "Outline" }).click();
   const outline = page.getByRole("tree", { name: "Outline" });
   const alpha = outline.getByRole("treeitem", { name: "Alpha" });
@@ -113,32 +81,6 @@ test("the outline folds and jumps from the keyboard", async ({ page }) => {
   await expect(
     outline.getByRole("treeitem", { name: "Part two" }),
   ).toHaveAttribute("aria-current", "location");
-});
-
-test("the tab strip is a tab list the arrow keys walk", async ({ page }) => {
-  await open(page);
-  await pasteMarkdown(page, "First tab.");
-  await page.evaluate(() =>
-    window.dispatchEvent(
-      new CustomEvent("textus:open-file-in-tab", {
-        detail: "/work/notes/b.md",
-      }),
-    ),
-  );
-  const tabs = page.getByRole("tablist", { name: "Documents" });
-  await expect(tabs.getByRole("tab")).toHaveCount(2);
-  const beta = tabs.getByRole("tab", { name: "b.md" });
-  await expect(beta).toHaveAttribute("aria-selected", "true");
-  await beta.focus();
-  await page.keyboard.press("ArrowLeft");
-  const first = tabs.getByRole("tab").first();
-  await expect(first).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(first).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator(`${editor} p`)).toHaveText("First tab.");
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Delete");
-  await expect(tabs).toHaveCount(0);
 });
 
 test("the context menu opens from the keyboard, walks and gives the focus back", async ({

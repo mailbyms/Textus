@@ -39,8 +39,6 @@ export {
   ownNotes,
 } from "./ipc-files";
 export {
-  type FloatingDragArgs,
-  type WindowBounds,
   windowIpc,
   menuIpc,
   clipboardIpc,

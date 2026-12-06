@@ -10,7 +10,6 @@ import { flushEditor } from "../../editor/editor-flush";
 import {
   makeBlankTab,
   makeStartTab,
-  showsStartPage,
   type DocTab,
 } from "../../document/doc-tabs";
 import { lastViewMode } from "../../editor/modes/view-mode";
@@ -25,9 +24,8 @@ export interface TabState {
   /** tabsRef with every editor's still-debounced edit pulled in. */
   liveTabs: () => DocTab[];
   updateTab: (id: string, patch: Partial<DocTab>) => void;
-  reorderTab: (id: string, index: number) => void;
   addBlankTab: () => void;
-  /** Opens the start page in a tab of its own. */
+  /** Shows the start page in the one document slot. */
   addStartTab: () => void;
 }
 
@@ -63,39 +61,17 @@ export function useTabState(): TabState {
     );
   }, []);
 
-  // Put tab `id` at `index` among the remaining tabs.
-  const reorderTab = useCallback((id: string, index: number) => {
-    setTabs((prev) => {
-      const moved = prev.find((tab) => tab.id === id);
-      if (!moved) return prev;
-      const rest = prev.filter((tab) => tab.id !== id);
-      rest.splice(index, 0, moved);
-      return rest;
-    });
-  }, []);
-
-  // A start page open turns into the new document instead of staying beside it.
+  // One window, one document: a new blank document takes the place of the
+  // one on screen. The start page becomes a blank document in place.
   const addBlankTab = useCallback(() => {
-    const start = tabsRef.current.find(showsStartPage);
-    if (start) {
-      setTabs((prev) =>
-        prev.map((tab) =>
-          tab.id === start.id
-            ? { ...tab, start: false, ...lastViewMode() }
-            : tab,
-        ),
-      );
-      setActiveTabId(start.id);
-      return;
-    }
     const blank = { ...makeBlankTab(), ...lastViewMode() };
-    setTabs((prev) => [...prev, blank]);
+    setTabs([blank]);
     setActiveTabId(blank.id);
   }, []);
 
   const addStartTab = useCallback(() => {
     const start = makeStartTab();
-    setTabs((prev) => [...prev.filter((tab) => !showsStartPage(tab)), start]);
+    setTabs([start]);
     setActiveTabId(start.id);
   }, []);
 
@@ -107,7 +83,6 @@ export function useTabState(): TabState {
     tabsRef,
     liveTabs,
     updateTab,
-    reorderTab,
     addBlankTab,
     addStartTab,
   };

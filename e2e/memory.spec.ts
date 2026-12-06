@@ -49,9 +49,9 @@ test("a new library entry opens in a tab with the panel still on Memory, its tem
     read_text_file: `---\nname: Lin\naliases: []\ninclude: detected\n---\n\n<!-- ${note} -->\n\n`,
   });
   await createEntry(page, "Lin");
-  // The entry opened in a tab of its own...
-  await expect(page.locator(".tab-pill")).toHaveCount(2);
-  // ...and the panel, now drawn by that tab's editor, is still on Memory.
+  // The entry opened in the window...
+  await expect(page.locator(".window-bar-title-text")).toContainText("Lin");
+  // ...and the panel, now drawn by its editor, is still on Memory.
   await expect(
     page
       .locator(".agent-panel-view")

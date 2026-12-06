@@ -338,13 +338,12 @@
   --header-height: calc(var(--window-bar-height) + 36px * var(--chrome-scale));
 }
 
-:root:not([data-window-chrome="mobile"]) :is(.sidebar-header, .tab-bar) {
+:root:not([data-window-chrome="mobile"]) .sidebar-header {
   box-sizing: border-box;
   height: var(--header-height);
 }
 
-/* Its tabs centre on the document bar's: both clear the window bar and leave
-   the same 4px under the row. */
+/* Its tabs clear the window bar and leave the same 4px under the row. */
 :root:not([data-window-chrome="mobile"]) .sidebar-header {
   padding-bottom: 4px;
 }

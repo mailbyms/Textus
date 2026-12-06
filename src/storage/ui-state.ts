@@ -42,12 +42,6 @@ export interface UiState {
     string,
     { mtime: number } & ({ offset: number } | { pos: number })
   >;
-  /** The Files tab's filter: documents only, or every file. */
-  fileSearchScope: string;
-  /** The file tree's order: "name" or "modified". */
-  fileTreeSort: string;
-  /** "1" when the file tree shows hidden files. */
-  fileTreeHidden: string;
   /** The documents left read-only (View › Read Only), by path. */
   readOnlyPaths: string[];
   /** The note embeds folded, by the document they are in and what they
@@ -75,10 +69,6 @@ export interface UiState {
   /** Who the user chose to do what more than one plugin on claims
    *  ("codeBlock:chart" -> plugin id). */
   pluginOwners: Record<string, string>;
-  /** The split the window was left in, its panes by their documents'
-   *  paths (app/split/split-restore.ts); null when it showed one. Read
-   *  loosely: earlier versions kept a pair. */
-  splitLayout: { tree: unknown } | null;
   /** Settings › Extensions: the kinds whose Available list is folded. */
   extensionsFolded: string[];
   /** The folder a document was last saved into with Save As, where the
@@ -179,26 +169,6 @@ const LOCAL: {
   },
   agentRootFromFolder: {
     key: "textus-agent-root-from-folder",
-    decode: (raw) => raw,
-    encode: (value) => value,
-  },
-  fileSearchScope: {
-    key: "textus-file-search-scope",
-    decode: (raw) => raw,
-    encode: (value) => value,
-  },
-  fileTreeHidden: {
-    key: "textus-file-tree-hidden",
-    decode: (raw) => raw,
-    encode: (value) => value,
-  },
-  splitLayout: {
-    key: "textus-split-layout",
-    decode: (raw) => JSON.parse(raw),
-    encode: (value) => JSON.stringify(value),
-  },
-  fileTreeSort: {
-    key: "textus-file-tree-sort",
     decode: (raw) => raw,
     encode: (value) => value,
   },

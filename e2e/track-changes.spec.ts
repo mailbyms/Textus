@@ -198,9 +198,6 @@ test("closed with changes still to decide, it says they are kept", async ({
   page,
 }) => {
   await openDraft(page);
-  // A second tab, so closing the draft leaves the window open.
-  await emit(page, "menu-new-file");
-  await page.locator(".tab-bar .tab-pill-title", { hasText: "draft" }).click();
   await toggleTracking(page);
   await retype(page, "quiet", "still");
   await save(page);

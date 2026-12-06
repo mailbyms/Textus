@@ -1,0 +1,86 @@
+/* The outline: a tree of the document's headings, the whole height of the
+   sidebar so a right-click below the last one goes to it. */
+.outline-tree {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  font-size: var(--text-body);
+  color: var(--ui-text);
+  user-select: none;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--shape-s);
+  white-space: nowrap;
+}
+
+/* Inside the ring: the sidebar scrolls, and clips what lies outside it. */
+:is(.tree-row, .outline-row):focus-visible {
+  outline-offset: -2px;
+}
+
+.tree-row:hover {
+  background: var(--ui-hover);
+}
+
+.tree-row-active {
+  background: var(--ui-selected);
+  color: var(--ui-selected-text);
+}
+
+.tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  flex-shrink: 0;
+  transition: transform var(--dur-fast) var(--ease-standard);
+  opacity: 0.6;
+}
+
+.chevron-open {
+  transform: rotate(90deg);
+}
+
+/* Outline: the disclosure triangle sits in its own gutter so headings
+   without children still line up with their siblings. */
+.outline-row {
+  display: flex;
+  align-items: center;
+}
+
+.outline-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.outline-toggle-spacer {
+  flex-shrink: 0;
+  width: 16px;
+}
+
+.outline-row .tree-row {
+  flex: 1;
+  min-width: 0;
+  padding-left: 2px;
+}

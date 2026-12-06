@@ -11,13 +11,7 @@ import {
 import { isBindableCombo, isReservedCombo } from "../utils/shortcuts";
 import { buildAppMenu, NO_RECENTS, type MenuNode } from "./menu/app-menu-model";
 import { nativeAccelerators } from "./native-menu-keys";
-import {
-  fixedShortcutGroups,
-  macTabStep,
-  MAC_NEXT_TAB,
-  MAC_PREVIOUS_TAB,
-  type ShortcutPlatform,
-} from "./fixed-shortcuts";
+import { fixedShortcutGroups, type ShortcutPlatform } from "./fixed-shortcuts";
 
 const t = resolveStrings("en") as Strings;
 const PLATFORMS: ShortcutPlatform[] = ["macos", "windows", "linux"];
@@ -81,8 +75,6 @@ describe("the fixed shortcuts in Settings", () => {
       "alt+arrowdown",
       "ctrl+-",
       "ctrl+shift+-",
-      MAC_NEXT_TAB,
-      MAC_PREVIOUS_TAB,
       // The window's own keys.
       "f6",
       "shift+f6",
@@ -164,32 +156,17 @@ describe("the default configurable shortcuts", () => {
     },
   );
 
-  it("switch tabs with Ctrl+Tab and Ctrl+Shift+Tab on every platform", () => {
-    // Ctrl is "ctrl" on a Mac, where "mod" is Cmd.
-    expect(defaultShortcuts(true)).toMatchObject({
-      nextTab: "ctrl+tab",
-      previousTab: "ctrl+shift+tab",
-    });
-    expect(defaultShortcuts(false)).toMatchObject({
-      nextTab: "mod+tab",
-      previousTab: "mod+shift+tab",
-    });
-  });
-
   it("set Heading 1-6 with Mod+1..6, as Typora does, and leave Paragraph unbound", () => {
-    for (const mac of [true, false]) {
-      const shortcuts = defaultShortcuts(mac);
-      expect(shortcuts).toMatchObject({
-        setHeading1: "mod+1",
-        setHeading2: "mod+2",
-        setHeading3: "mod+3",
-        setHeading4: "mod+4",
-        setHeading5: "mod+5",
-        setHeading6: "mod+6",
-        // Mod+0 is Actual Size.
-        setParagraph: "",
-      });
-    }
+    expect(defaultShortcuts()).toMatchObject({
+      setHeading1: "mod+1",
+      setHeading2: "mod+2",
+      setHeading3: "mod+3",
+      setHeading4: "mod+4",
+      setHeading5: "mod+5",
+      setHeading6: "mod+6",
+      // Mod+0 is Actual Size.
+      setParagraph: "",
+    });
     expect(isReservedCombo("mod+0")).toBe(true);
   });
 
@@ -198,39 +175,5 @@ describe("the default configurable shortcuts", () => {
     const fixed = fixedCombos("ios");
     for (const combo of Object.values(defaultShortcuts()).filter(Boolean))
       expect(fixed, combo).not.toContain(combo);
-  });
-
-  it("leave Mod+Shift+O to the file search", () => {
-    for (const mac of [true, false]) {
-      const shortcuts = defaultShortcuts(mac);
-      // The sidebar's file-name search, and nothing else.
-      expect(
-        Object.entries(shortcuts).filter(([, c]) => c === "mod+shift+o"),
-      ).toEqual([["searchFiles", "mod+shift+o"]]);
-    }
-  });
-});
-
-describe("macOS's Cmd+Shift+] and [", () => {
-  const key = (code: string, mods: Partial<KeyboardEvent> = {}) =>
-    new KeyboardEvent("keydown", {
-      code,
-      key: code === "BracketRight" ? "}" : "{",
-      metaKey: true,
-      shiftKey: true,
-      ...mods,
-    });
-
-  it("step to the next and the previous tab by physical key", () => {
-    expect(macTabStep(key("BracketRight"), true)).toBe(1);
-    expect(macTabStep(key("BracketLeft"), true)).toBe(-1);
-  });
-
-  it("do nothing without Shift, with another modifier, or off a Mac", () => {
-    expect(macTabStep(key("BracketRight", { shiftKey: false }), true)).toBe(
-      null,
-    );
-    expect(macTabStep(key("BracketRight", { altKey: true }), true)).toBe(null);
-    expect(macTabStep(key("BracketRight"), false)).toBe(null);
   });
 });

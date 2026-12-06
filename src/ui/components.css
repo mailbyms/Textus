@@ -411,7 +411,6 @@ textarea.tx-input {
    lib/drag.js has measured it (.is-lifted): an older one measures after. */
 .tx-drag-ghost,
 .drag-ghost,
-.tab-pill-lifted,
 .is-drag-lifted {
   scale: 1.06;
   background: var(--ui-surface);

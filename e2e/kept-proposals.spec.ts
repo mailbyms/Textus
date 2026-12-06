@@ -18,18 +18,12 @@ async function openStory(page: Page) {
   await expect(page.locator(editor)).toContainText("Outside, the sea");
 }
 
-/** Closes the story's tab, with another document open beside it (one
- *  tab alone has no tab bar). */
+/** Closes the story by opening another document in its place. */
 async function closeStory(page: Page) {
   await emit(page, "tauri://drag-drop", {
     paths: ["/home/me/other.md"],
     position: { x: 0, y: 0 },
   });
-  const pill = page.locator(".tab-pill", { hasText: "story.md" });
-  // Its ✕ shows on hover.
-  await pill.hover();
-  await pill.locator(".tab-pill-close").click();
-  await expect(page.locator(".tab-pill-title")).toHaveCount(0);
   await expect(page.locator(editor)).toContainText("Another document.");
 }
 

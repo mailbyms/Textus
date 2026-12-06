@@ -18,8 +18,6 @@ const ALLOWED: Record<string, string> = {
   "app/Sidebar.tsx": "the sidebar is a drawer, its width the layout's",
   "app/WindowBar.tsx": "the sidebar opens from the phone's own bar",
   "app/WindowControls.tsx": "the title row's menu button",
-  "app/sidebar-tabs.tsx": "the drawer closes over a document it opened",
-  "app/tabs/TabPill.tsx": "a haptic tap as a tab lifts",
   "app/useFileOpening.ts": "no files dropped on the window",
   "app/useSidePanels.ts":
     "a drawer that starts closed, a sheet over the keyboard",
@@ -36,8 +34,6 @@ const ALLOWED: Record<string, string> = {
   "plugins/plugin-platform.ts": "textus.env.platform tells plugins it is iOS",
   "settings/sections/providers.tsx": "no keyboard raised on its own",
   "settings/settings-pages.tsx": "no keyboard to bind shortcuts on",
-  "sidebar/FileTree.tsx": "nothing above Documents or a granted folder",
-  "sidebar/TreeNodes.tsx": "a long press for the row's menu",
   "theme/apply-appearance.ts":
     "its WebKit draws CJK as boxes under generic system fonts",
   "ui/Select.tsx": "the system's picker",

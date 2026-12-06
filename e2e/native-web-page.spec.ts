@@ -47,11 +47,6 @@ test("the page lies over its tab's area, goes out of sight with its tab and unde
   const shown = (await native(page).boundingBox())!;
   for (const side of ["x", "y", "width", "height"] as const)
     expect(Math.abs(shown[side] - holder[side])).toBeLessThan(2);
-  // Another tab in front: hidden; back: shown again, the same page.
-  await page.locator(".tab-bar [role='tab']").first().click();
-  await expect(native(page)).toBeHidden();
-  await page.locator(".tab-bar [role='tab']").last().click();
-  await expect(native(page)).toBeVisible();
   // A menu over the window: hidden while it is open.
   await page
     .locator(".window-bar .app-menu-button, [aria-label='Menu']")
@@ -61,10 +56,6 @@ test("the page lies over its tab's area, goes out of sight with its tab and unde
   await expect(native(page)).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(native(page)).toBeVisible();
-  // Delete on the tab closes it, and lets its page go.
-  await page.locator(".tab-bar [role='tab']").last().focus();
-  await page.keyboard.press("Delete");
-  await expect(native(page)).toHaveCount(0);
 });
 
 const navigated = (page: Page, payload: unknown) =>
@@ -91,19 +82,4 @@ test("a page that doesn't finish loading says so, and Reload tries again", async
   await failed.getByRole("button", { name: "Reload" }).click();
   await expect(failed).toHaveCount(0);
   await expect(native(page)).toBeVisible();
-});
-
-test("a page long out of sight is let go, and loads again when shown", async ({
-  page,
-}) => {
-  await page.clock.install();
-  await openPage(page);
-  await page.locator(".tab-bar [role='tab']").first().click();
-  await expect(native(page)).toBeHidden();
-  await page.clock.fastForward(5 * 60_000 + 1_000);
-  await expect(native(page)).toHaveCount(0);
-  await page.locator(".tab-bar [role='tab']").last().click();
-  await expect(
-    page.frameLocator(".dev-native-web-page").locator("h1"),
-  ).toHaveText("Example page");
 });

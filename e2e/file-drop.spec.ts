@@ -25,16 +25,18 @@ test("a dropped Markdown file opens like File > Open", async ({ page }) => {
   await expect(page.locator(editor)).toContainText("From Explorer.");
 });
 
-test("several dropped files each open in a tab", async ({ page }) => {
+test("several dropped files open in turn, the last in front", async ({
+  page,
+}) => {
   await mockInvoke(page, { read_text_file: "Some text." });
-  // A fresh window: its one Untitled tab gives way to the first.
+  // One document to a window: each drop takes the place of the last.
   await expect(page.locator(".ProseMirror")).toHaveCount(1);
   await drop(page, ["/home/me/a.md", "/home/me/b.txt"]);
-  await expect(page.locator(".tab-pill-title")).toHaveText(["a.md", "b.txt"]);
+  await expect(page.locator(".window-bar-title-text")).toHaveText("b.txt");
   await expect(page.locator(editor)).toContainText("Some text.");
 });
 
-test("a dropped document opens beside the one being read, never in its place", async ({
+test("a dropped document takes the place of the one being read", async ({
   page,
 }) => {
   await page.evaluate(() => {
@@ -45,14 +47,9 @@ test("a dropped document opens beside the one being read, never in its place", a
   });
   await drop(page, ["/home/me/first.md"]);
   await expect(page.locator(editor)).toContainText("The first file.");
-  // Window mode (the default) puts File > Open in place of the document;
-  // a drop opens beside it.
   await drop(page, ["/home/me/second.md"]);
   await expect(page.locator(editor)).toContainText("The second file.");
-  await expect(page.locator(".tab-pill-title")).toHaveText([
-    "first.md",
-    "second.md",
-  ]);
+  await expect(page.locator(".window-bar-title-text")).toHaveText("second.md");
 });
 
 test("a dropped image lands where it was dropped, not at the caret", async ({
@@ -80,29 +77,12 @@ test("a dropped image lands where it was dropped, not at the caret", async ({
   );
 });
 
-test("a dropped folder opens in the sidebar, as Open Folder does", async ({
-  page,
-}) => {
-  await page.evaluate(() =>
-    Object.assign(window, {
-      __devFs: {
-        "/notes/trip/day1.md": "# Day one",
-        "/notes/trip/day2.md": "# Day two",
-      },
-    }),
-  );
-  await drop(page, ["/notes/trip"]);
-  const tree = page.locator(".sidebar .tree-main .tree-row");
-  await expect(tree.filter({ hasText: "day1.md" })).toBeVisible();
-  await expect(tree.filter({ hasText: "day2.md" })).toBeVisible();
-});
-
 test("the sidebar opens beside a document dropped in with no folder open", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await openApp(page, { settings: { language: "en", newDocumentMode: "tab" } });
+  await openApp(page, { settings: { language: "en" } });
   await page.evaluate(() => {
     (window as unknown as Record<string, unknown>).__devFiles = {
       "/notes/dropped.md": "# Dropped\n\nIt opens.",

@@ -81,7 +81,7 @@ export const tabExtendPlugin = $prose(
       props: {
         handleKeyDown(view, event) {
           if (event.key !== "Tab" || isImeKeyEvent(view, event)) return false;
-          // Ctrl+Tab goes to the next document tab.
+          // With Ctrl, Cmd or Alt held, Tab isn't a block key at all.
           if (event.ctrlKey || event.metaKey || event.altKey) return false;
 
           const state = stateWithLiveSelection(view);

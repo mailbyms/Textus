@@ -2,7 +2,6 @@ import type {
   ChatHandoff,
   ChatHandoffState,
 } from "../ai/chat/window/chat-bridge";
-import type { DetachedTabDoc, HelpDoc } from "../document/doc-tabs";
 import type { Lang } from "../i18n/langs";
 import type * as Generated from "./bindings/app";
 import {
@@ -17,40 +16,7 @@ import {
  * export, themes, background mode and the default editor.
  */
 
-export interface FloatingDragArgs {
-  tab: Generated.DetachedTab_Deserialize & { helpDoc: HelpDoc | null };
-  title: string;
-  dirty: boolean;
-  destroySource: boolean;
-}
-
-export type { WindowBounds } from "./bindings/app";
-
 export const windowIpc = {
-  // Rust carries the tab's help guide as a string; it is a HelpDoc id.
-  takeDetachedTab: () =>
-    desktopQueryCommand(
-      "take_detached_tab",
-      null,
-    ) as Promise<DetachedTabDoc | null>,
-  listWindowBounds: () => desktopQueryCommand("list_window_bounds", []),
-  moveTabToNewWindow: ({ tab }: FloatingDragArgs) =>
-    desktopActionCommand("move_tab_to_new_window", tab),
-  startFloatingTabDrag: ({
-    tab,
-    title,
-    dirty,
-    destroySource,
-  }: FloatingDragArgs) =>
-    desktopActionCommand(
-      "start_floating_tab_drag",
-      tab,
-      title,
-      dirty,
-      destroySource,
-    ),
-  startWindowDragTracking: () =>
-    desktopQueryCommand("start_window_drag_tracking", false),
   takePendingShowHelp: () =>
     desktopQueryCommand("take_pending_show_help", null),
   /** The menu event this window was opened to carry out (a macOS menu

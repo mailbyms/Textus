@@ -223,7 +223,7 @@ test("looking at links leaves the document unchanged", async ({ page }) => {
     await page.locator(`${editor} a`, { hasText: label }).click();
   await leave(page);
   await settled(page);
-  await expect(page.locator(".tab-pill-dirty-dot")).toHaveCount(0);
+  await expect(page.locator(".unsaved-dot")).toHaveCount(0);
   expect(await sourceOf(page)).toBe(`${DOC}\n`);
 });
 

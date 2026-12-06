@@ -260,6 +260,7 @@ export function useSaveTabs(opts: {
         tab.path,
         tab.content,
         auto ? "auto" : "manual",
+        () => liveTabs().find((tb) => tb.id === tabId)?.content ?? null,
       );
       if (!(await writeOrReport(tab.path, content))) return "failed";
       await commitSaved(tabId, tab.path, content, auto);
@@ -398,16 +399,20 @@ export function useSaveTabs(opts: {
 /**
  * The text to save once onWillSave plugins have changed it, put into the
  * editor first as one undo step so what is saved is what shows.
+ * `markdownOf` is the tab's own text as its editor reports it: the
+ * serializer that keeps the file's own lines, which the plain one (the
+ * plugin's text) doesn't, and which leaves the saved document clean.
  */
 async function beforeSave(
   path: string,
   text: string,
   trigger: "manual" | "auto",
+  markdownOf: () => string | null,
 ): Promise<string> {
   if (!hasWillSave()) return text;
   const changed = await runWillSave(path, text, trigger);
   if (changed === text) return text;
   const doc = openDocumentAt(path);
   if (!doc?.replaceText(changed, doc.revision())) return text;
-  return doc.text();
+  return markdownOf() ?? doc.text();
 }

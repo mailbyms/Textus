@@ -20,8 +20,8 @@ function calls(page: Page, cmd: string): Promise<Call[]> {
   );
 }
 
-async function open(page: Page, newDocumentMode: "window" | "tab") {
-  await openApp(page, { settings: { language: "en", newDocumentMode } });
+async function open(page: Page) {
+  await openApp(page, { settings: { language: "en" } });
   await mockInvoke(page, {
     open_file_dialog: "/home/me/Reports/Report.docx",
     open_word_document: { markdown: MARKDOWN },
@@ -34,7 +34,7 @@ async function open(page: Page, newDocumentMode: "window" | "tab") {
 test("File > Open of a Word document opens a new Markdown document", async ({
   page,
 }) => {
-  await open(page, "window");
+  await open(page);
   await emit(page, "menu-open-file");
   await expect(page.locator(`${editor} h1`)).toContainText("Report");
   await expect(page.locator(editor)).toContainText("Price: $5 *each*");
@@ -69,30 +69,26 @@ test("File > Open of a Word document opens a new Markdown document", async ({
   expect(await calls(page, "write_text_file")).toEqual([]);
 });
 
-test("opening the same Word document again shows the tab it opened", async ({
+test("opening the same Word document again comes back to it, draft kept", async ({
   page,
 }) => {
-  await open(page, "tab");
-  // A draft written in stays beside it.
+  await open(page);
+  await emit(page, "menu-open-file");
+  await expect(page.locator(".window-bar-title-text")).toHaveText("Report");
   await page.locator(editor).click();
   await page.keyboard.type("Draft");
+  await expect(page.locator(editor)).toContainText("Draft");
   await emit(page, "menu-open-file");
-  await expect(page.locator(".tab-pill-active .tab-pill-title")).toHaveText(
-    "Report",
-  );
-  await page.locator(".tab-pill").first().click();
-  await emit(page, "menu-open-file");
-  await expect(page.locator(".tab-pill-active .tab-pill-title")).toHaveText(
-    "Report",
-  );
-  await expect(page.locator(".tab-pill")).toHaveCount(2);
+  // Not converted a second time: the document it became is on screen.
+  await expect(page.locator(".window-bar-title-text")).toHaveText("Report");
+  await expect(page.locator(editor)).toContainText("Draft");
   expect(await calls(page, "open_word_document")).toHaveLength(1);
 });
 
 test("a Word document dropped on the window opens the same way", async ({
   page,
 }) => {
-  await open(page, "window");
+  await open(page);
   await emit(page, "tauri://drag-drop", {
     paths: ["C:\\Users\\me\\Notes.docx"],
     position: { x: 0, y: 0 },
@@ -104,7 +100,7 @@ test("a Word document dropped on the window opens the same way", async ({
 });
 
 test("a Word document that can't be converted says why", async ({ page }) => {
-  await open(page, "window");
+  await open(page);
   await mockInvoke(page, {
     open_file_dialog: "/home/me/Broken.docx",
     open_word_document: { __reject: "This .docx is not a readable Word file." },

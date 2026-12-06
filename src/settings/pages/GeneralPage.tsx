@@ -1,6 +1,5 @@
 import type { SettingsPageProps } from "./types";
 import { SettingsGroup } from "./SettingsGroup";
-import { type NewDocumentMode } from "../../prefs/SettingsContext";
 import { LANGS, LANG_NAMES, type Lang } from "../../i18n/strings";
 import { LinkRow, SettingRow, ToggleRow } from "../sections/controls";
 import { CliCommandSection, DefaultEditorSection } from "../sections/general";
@@ -46,21 +45,6 @@ export function GeneralPage({
         </SettingRow>
         {canUseWindows && (
           <>
-            <SettingRow label={t.newDocumentModeLabel}>
-              <Select
-                className="settings-select"
-                aria-label={t.newDocumentModeLabel}
-                value={settings.newDocumentMode}
-                onChange={(e) =>
-                  setSettings({
-                    newDocumentMode: e.target.value as NewDocumentMode,
-                  })
-                }
-              >
-                <option value="window">{t.newDocumentModeWindow}</option>
-                <option value="tab">{t.newDocumentModeTab}</option>
-              </Select>
-            </SettingRow>
             <SettingRow label={t.startupOpenLabel}>
               <Select
                 className="settings-select"

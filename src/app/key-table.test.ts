@@ -156,9 +156,9 @@ function windowKeys(platform: Platform): Set<string> {
 }
 
 /** The configurable shortcuts, as they ship: the window's handler. */
-function configurable(mac: boolean): Record<string, string> {
+function configurable(): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(defaultShortcuts(mac))
+    Object.entries(defaultShortcuts())
       .filter(([, combo]) => combo)
       .map(([action, combo]) => [combo, action]),
   );
@@ -303,9 +303,8 @@ describe("the key table", () => {
   });
 
   it("has the configurable shortcuts on keys no fixed one has", () => {
-    for (const mac of [true, false])
-      for (const [key, action] of Object.entries(configurable(mac)))
-        expect(KEYS[key], `${action} on ${key}`).toBeUndefined();
+    for (const [key, action] of Object.entries(configurable()))
+      expect(KEYS[key], `${action} on ${key}`).toBeUndefined();
   });
 
   it("has the editor take exactly the keys the table gives it", async () => {
@@ -321,7 +320,7 @@ describe("the key table", () => {
     for (const platform of PLATFORMS) {
       const window = new Set([
         ...windowKeys(platform),
-        ...Object.keys(configurable(platform === "macos")),
+        ...Object.keys(configurable()),
       ]);
       for (const key of takes.keys())
         expect(window.has(key), `${key} on ${platform}`).toBe(false);

@@ -79,12 +79,12 @@ test("the palette finds a menu item and a plugin's command, and runs them", asyn
 
   await page.keyboard.press("ControlOrMeta+Shift+P");
   await expect(palette).toBeVisible();
-  await page.keyboard.type("split right");
+  await page.keyboard.type("zen mode");
   await expect(palette.getByRole("option")).toHaveCount(1);
   await expect(palette.getByRole("option")).toContainText("View");
   await page.keyboard.press("Enter");
   await expect(palette).toBeHidden();
-  await expect(page.locator(".split-pane")).toHaveCount(2);
+  await expect(page.locator("html")).toHaveClass(/zen/);
 
   await page.keyboard.press("ControlOrMeta+Shift+P");
   await page.keyboard.type("hello");
@@ -143,11 +143,11 @@ test("a plugin's command line lists its own commands among the palette's, and ha
   await page.keyboard.press("Enter");
   await expect(status).toContainText('Line: {"typed":":999"}');
 
-  // ":split right" finds the menu's Split Right, which runs.
+  // ":zen mode" finds the menu's Zen Mode, which runs.
   await line();
-  await page.keyboard.type("split right");
+  await page.keyboard.type("zen mode");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".split-pane")).toHaveCount(2);
+  await expect(page.locator("html")).toHaveClass(/zen/);
 });
 
 test("the palette changes the appearance, the editor theme and Textus AI", async ({

@@ -1,33 +1,15 @@
 import { getUiState, setUiState } from "../storage/ui-state";
 import type { ComponentType } from "react";
-import { FileTree } from "../sidebar/FileTree";
 import { Outline } from "../sidebar/Outline";
-import { TreeTabIcon, OutlineTabIcon } from "../ui/icons";
-import { canOpenFolder, isIOSApp } from "../platform/capabilities";
-import { PHONE_QUERY } from "../ui/usePhoneLayout";
+import { OutlineTabIcon } from "../ui/icons";
 import type { Strings } from "../i18n/strings";
-import type { OpenFolder } from "./useOpenFolder";
-import type { FileOpenHow } from "../sidebar/tree-shared";
 
-/** What every sidebar tab's panel is given: the window's document and
- *  folder, and its ways to open a file or close the sidebar. */
+/** What every sidebar panel is given: the document in front. */
 export interface SidebarTabProps {
   t: Strings;
-  /** The tree's root and the opened folder. */
-  openFolder: OpenFolder;
-  activePath: string | null;
   activeContent: string;
-  /** The tab in front, for a jump inside its document. */
+  /** The document in front, for a jump inside it. */
   activeTabId: string;
-  /** `beside`: in a split beside the document in front. */
-  onOpenFile: (path: string, how?: FileOpenHow) => void;
-  /** Closes the sidebar (the phone's drawer, once a file is opened). */
-  onClose: () => void;
-  /** A file or folder was dragged into another folder in the tree. */
-  onEntryMoved: (from: string, to: string) => void;
-  /** The search shortcut asked for the Files tab's search box. */
-  searchFocusRequest: boolean;
-  onSearchFocusHandled: () => void;
 }
 
 /**
@@ -41,46 +23,7 @@ export interface SidebarTabDef {
   Panel: ComponentType<SidebarTabProps>;
 }
 
-function FilesPanel({
-  t,
-  openFolder,
-  activePath,
-  onOpenFile,
-  onClose,
-  onEntryMoved,
-  searchFocusRequest,
-  onSearchFocusHandled,
-}: SidebarTabProps) {
-  if (!openFolder.treeRoot)
-    // An unsaved draft has no folder; an empty panel read as broken.
-    return <div className="clipboard-empty">{t.treeEmptyDraft}</div>;
-  return (
-    <FileTree
-      root={openFolder.treeRoot}
-      onRootChange={openFolder.setTreeRoot}
-      folder={openFolder.folder}
-      activePath={activePath}
-      onFileSelect={(path, how) => {
-        // On a phone the drawer covers the page it just opened.
-        if (isIOSApp && window.matchMedia(PHONE_QUERY).matches) onClose();
-        onOpenFile(path, how);
-      }}
-      onOpenAsFolder={canOpenFolder ? openFolder.openFolder : undefined}
-      onCloseFolder={openFolder.closeFolder}
-      onEntryMoved={onEntryMoved}
-      searchFocusRequest={searchFocusRequest}
-      onSearchFocusHandled={onSearchFocusHandled}
-    />
-  );
-}
-
 const BUILT_IN: SidebarTabDef[] = [
-  {
-    id: "tree",
-    label: (t) => t.treeTab,
-    Icon: TreeTabIcon,
-    Panel: FilesPanel,
-  },
   {
     id: "outline",
     label: (t) => t.outlineTab,
@@ -93,8 +36,8 @@ const BUILT_IN: SidebarTabDef[] = [
 
 const added: SidebarTabDef[] = [];
 
-/** The first tab, Files: where the sidebar opens with nothing remembered. */
-export const DEFAULT_SIDEBAR_TAB = "tree";
+/** Where the sidebar opens with nothing remembered. */
+export const DEFAULT_SIDEBAR_TAB = "outline";
 
 /** Adds a tab after the built-in ones; the returned function takes it
  *  away again. An id already taken is refused. */
@@ -142,7 +85,7 @@ export function moveSidebarTab(id: string, target: string): void {
   setUiState("sidebarTabOrder", ids);
 }
 
-/** The tab with this id, or Files for one no longer there. */
+/** The tab with this id, or Outline for one no longer there. */
 export function sidebarTab(id: string): SidebarTabDef {
   return sidebarTabs().find((t) => t.id === id) ?? BUILT_IN[0];
 }

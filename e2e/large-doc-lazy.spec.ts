@@ -44,7 +44,7 @@ test.beforeEach(async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   // That one pastes the document instead.
   if (testInfo.title.startsWith("pasted")) return;
-  await openApp(page, { settings: { language: "en", newDocumentMode: "tab" } });
+  await openApp(page, { settings: { language: "en" } });
   await page.evaluate((markdown) => {
     const w = window as unknown as Record<string, unknown> & {
       __devEmitTauriEvent: (name: string, payload: unknown) => void;
@@ -158,7 +158,7 @@ test("pasted past the threshold, the outline jumps to a heading out of sight, wh
     COUNT - 200,
   );
   await emit(page, "menu-toggle-sidebar");
-  await page.locator(".sidebar-tab").nth(1).click();
+  await page.locator(".sidebar-tab").first().click();
   await page
     .locator(".outline-row .tree-label", { hasText: "Section 23" })
     .click();

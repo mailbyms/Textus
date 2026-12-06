@@ -31,7 +31,6 @@ test("closing the last document shows the start page; a new document or an opene
   await openApp(page, {
     settings: {
       language: "en",
-      newDocumentMode: "tab",
       closeLastToStartPage: true,
     },
   });
@@ -66,7 +65,7 @@ test("with the default, closing the last document doesn't show the start page", 
   page,
 }) => {
   await openApp(page, {
-    settings: { language: "en", newDocumentMode: "tab" },
+    settings: { language: "en" },
   });
   await drop(page, "/notes/one.md", "# One");
   await page.evaluate(() => {
@@ -98,7 +97,6 @@ test("zooming on the start page leaves the documents' zoom as it was", async ({
   await openApp(page, {
     settings: {
       language: "en",
-      newDocumentMode: "tab",
       closeLastToStartPage: true,
     },
   });
@@ -124,7 +122,6 @@ test("the start page lists recent files and opens one, and asks for a project", 
   await openApp(page, {
     settings: {
       language: "en",
-      newDocumentMode: "tab",
       closeLastToStartPage: true,
     },
   });
@@ -167,7 +164,6 @@ test("a launch with nothing to restore opens on the start page, when chosen", as
   await openApp(page, {
     settings: {
       language: "en",
-      newDocumentMode: "tab",
       startPageOnLaunch: true,
       restoreSessionOnStartup: false,
     },

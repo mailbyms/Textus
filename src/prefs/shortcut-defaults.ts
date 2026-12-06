@@ -1,4 +1,3 @@
-import { modIsMeta } from "../platform/os";
 import { isRecord } from "./settings-sync";
 
 /** The keyboard shortcuts Settings can rebind: their actions, the defaults
@@ -20,9 +19,6 @@ export type ShortcutAction =
   | "toggleSourceMode"
   | "toggleTypewriterMode"
   | "findReplace"
-  | "searchFiles"
-  | "nextTab"
-  | "previousTab"
   | HeadingAction;
 
 /// The Format menu's block levels as shortcuts: Heading 1-6, and back to
@@ -38,11 +34,9 @@ export type HeadingAction =
 
 export type Shortcuts = Record<ShortcutAction, string>;
 
-/** The shortcuts a new installation starts with, on this platform. The tab
- *  keys are Ctrl on a Mac too ("ctrl", not "mod"). Paragraph has none, as
+/** The shortcuts a new installation starts with. Paragraph has none, as
  *  Ctrl/Cmd+0 is Actual Size. */
-export function defaultShortcuts(mac = modIsMeta()): Shortcuts {
-  const ctrl = mac ? "ctrl" : "mod";
+export function defaultShortcuts(): Shortcuts {
   return {
     triggerCompletion: "mod+shift+space",
     triggerGrammarCheck: "mod+shift+g",
@@ -57,9 +51,6 @@ export function defaultShortcuts(mac = modIsMeta()): Shortcuts {
     toggleSourceMode: "mod+/",
     toggleTypewriterMode: "",
     findReplace: "mod+f",
-    searchFiles: "mod+shift+o",
-    nextTab: `${ctrl}+tab`,
-    previousTab: `${ctrl}+shift+tab`,
     setHeading1: "mod+1",
     setHeading2: "mod+2",
     setHeading3: "mod+3",

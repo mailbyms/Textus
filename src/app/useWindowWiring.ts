@@ -25,8 +25,6 @@ import {
   useTutorialTabRecovery,
   useWriteLesson,
 } from "./onboarding-wiring";
-import { setDocumentDrop } from "../ui/document-drop";
-import { fileDropOnDocuments } from "./split/split-drop";
 import type { WindowShell } from "./useWindowShell";
 import type { WindowDocuments } from "./useWindowDocuments";
 import type { Settings, useSettings } from "../prefs/SettingsContext";
@@ -52,9 +50,7 @@ export function useWindowWiring({
 
   useSettingsCommands(settings, setSettings);
   useGlobalShortcuts({
-    tabsRef,
     activeTabId,
-    setActiveTabId,
     saveTab: docs.saveTab,
     requestCloseTab: docs.requestCloseTab,
     toggleSourceMode: docs.toggleSourceMode,
@@ -62,11 +58,10 @@ export function useWindowWiring({
     toggleAgentPanel: panels.toggleAgentPanel,
     toggleSplitView: docs.toggleSplitView,
     toggleZenMode: docs.toggleZenMode,
-    searchFiles: docs.searchFiles,
     toggleTextusAi: textusAi.toggle,
   });
 
-  useNavHistory({ tabsRef, activeTabId, setActiveTabId });
+  useNavHistory({ tabsRef, activeTabId, setActiveTabId, openPath: openFile });
 
   useTutorialTabRecovery(tutorial, tabState, docs.claimPracticeTab);
   usePracticeNotes({
@@ -81,7 +76,6 @@ export function useWindowWiring({
   useStartupRestore({
     activeTabId,
     enableDraftRecovery: settings.enableDraftRecovery,
-    newDocumentMode: settings.newDocumentMode,
     language: settings.language,
     onboardingShown: settings.onboardingShown,
     setTabs,
@@ -89,7 +83,6 @@ export function useWindowWiring({
     markOnboardingShown: () => setSettings({ onboardingShown: true }),
     openPathInTab,
     openFile,
-    replaceTabWithFile: docs.replaceTabWithFile,
     restoreCarets: settings.restoreSessionOnStartup,
     launchStartPage:
       settings.startPageOnLaunch && !settings.restoreSessionOnStartup,
@@ -106,14 +99,6 @@ export function useWindowWiring({
     setSettings,
   });
   useFileDrop(openFile, openPathInTab, openFolder.openFolder);
-  // A file from the sidebar dragged over the documents opens where it is
-  // let go.
-  useEffect(() => {
-    setDocumentDrop(
-      fileDropOnDocuments((path, drop) => void openPathInTab(path, { drop })),
-    );
-    return () => setDocumentDrop(null);
-  }, [openPathInTab]);
 
   useWindowCloseGuard(
     liveTabs,

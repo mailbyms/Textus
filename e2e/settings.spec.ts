@@ -467,16 +467,10 @@ test.describe("desktop", () => {
       t.shortcutHeadingsGroupLabel,
       t.shortcutFixedGroupLabel,
     ]);
-    // Finding - commands, in the document, among the folder's files - first.
+    // Finding first: the command palette and the document's own search.
     await expect(
       panel.locator(".settings-group").first().locator(".settings-row-label"),
-    ).toHaveText([
-      "Command Palette",
-      "Find & Replace",
-      "Search file names",
-      "Next tab",
-      "Previous tab",
-    ]);
+    ).toHaveText(["Command Palette", "Find & Replace"]);
   });
 
   test("in a short window Settings fits under the window bar and its page scrolls to the last setting (#260)", async ({

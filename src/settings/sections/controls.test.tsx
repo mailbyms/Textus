@@ -10,7 +10,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 const shortcuts: Shortcuts = {
-  ...defaultShortcuts(true),
+  ...defaultShortcuts(),
   triggerCompletion: "mod+shift+space",
   triggerGrammarCheck: "mod+shift+g",
   toggleFloatingChat: "mod+shift+k",
@@ -21,7 +21,6 @@ const shortcuts: Shortcuts = {
   toggleZenMode: "mod+shift+j",
   toggleSourceMode: "mod+/",
   toggleTypewriterMode: "",
-  searchFiles: "mod+shift+o",
 };
 function setup() {
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");

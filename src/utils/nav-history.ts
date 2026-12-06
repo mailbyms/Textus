@@ -6,6 +6,9 @@
 export interface NavPlace {
   tabId: string;
   top: number;
+  /** The file the place was in, so a place whose document has closed can be
+   *  opened again: one window shows one document. */
+  path?: string | null;
 }
 
 const MAX = 50;
@@ -27,16 +30,16 @@ export class NavHistory {
   }
 
   /** The place one step back (-1) or forward (1) from `here`, skipping
-   *  tabs since closed; null at the end. */
+   *  places there is no way back to; null at the end. */
   step(
     direction: -1 | 1,
     here: NavPlace | null,
-    alive: (tabId: string) => boolean,
+    usable: (place: NavPlace) => boolean,
   ): NavPlace | null {
     const [from, to] =
       direction < 0 ? [this.back, this.forward] : [this.forward, this.back];
     for (let place = from.pop(); place; place = from.pop()) {
-      if (!alive(place.tabId)) continue;
+      if (!usable(place)) continue;
       if (here) to.push(here);
       return place;
     }
@@ -56,12 +59,13 @@ export function tabScroller(tabId: string): HTMLElement | null {
   );
 }
 
-/** Where the front tab is now. */
+/** Where the document on screen is now. */
 export function frontPlace(): NavPlace | null {
   const tab = document.querySelector<HTMLElement>('[data-active-tab="true"]');
   const tabId = tab?.dataset.tabId;
   const scroller = scrollerIn(tab);
-  return tabId && scroller ? { tabId, top: scroller.scrollTop } : null;
+  const path = tab?.dataset.tabPath || null;
+  return tabId && scroller ? { tabId, top: scroller.scrollTop, path } : null;
 }
 
 /** Called before a jump within the front document. */

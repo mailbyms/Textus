@@ -63,15 +63,6 @@ export interface DocTab {
 }
 
 // The document part of a tab in flight between windows.
-export interface DetachedTabDoc {
-  path: string | null;
-  content: string;
-  savedContent: string;
-  diskMtime: number | null;
-  helpDoc?: HelpDoc;
-  importedFrom?: string;
-}
-
 /** A bundled guide's text in `lang`, or in English without a copy in it. */
 export function helpDocContent(doc: HelpDoc, lang: string): Promise<string> {
   return (
@@ -156,26 +147,6 @@ export function adjacentTabId(
 
 // Shared by both drag flows, so they can't drift apart on which fields
 // travel with the document.
-export function floatingDragArgs(
-  tab: DocTab,
-  t: Strings,
-  destroySource: boolean,
-) {
-  return {
-    tab: {
-      path: tab.path,
-      content: tab.content,
-      savedContent: tab.savedContent,
-      diskMtime: tab.diskMtime,
-      helpDoc: tab.helpDoc ?? null,
-      importedFrom: tab.importedFrom ?? null,
-    },
-    title: tabTitle(tab, t),
-    dirty: tabIsDirty(tab),
-    destroySource,
-  };
-}
-
 // Errors count as "no mtime", so change detection degrades instead of
 // blocking opens and saves.
 export async function statMtime(path: string): Promise<number | null> {

@@ -24,7 +24,7 @@ async function sizes(page: Page) {
     tabIcon: (await box(page, ".sidebar-tab svg")).width,
     outline: await fontSize(page, ".sidebar .outline-row .tree-label"),
     composer: await fontSize(page, ".agent-panel-view textarea"),
-    tab: await fontSize(page, ".tab-pill-title"),
+    title: await fontSize(page, ".window-bar-title-text"),
     document: await fontSize(page, '[data-active-tab="true"] .milkdown p'),
   };
 }
@@ -37,9 +37,6 @@ test("Interface Text Size scales the sidebar, the tabs, the AI panel and the ico
     storage: { "textus-sidebar-open": "1", "textus-agent-panel-open": "1" },
   });
   await pasteMarkdown(page, SAMPLE_DOC);
-  // A second tab, for the tab bar.
-  await emit(page, "menu-open-help", "markdown");
-  await page.locator(".tab-pill").first().click();
   await page.getByRole("button", { name: "Outline" }).click();
   await expect(page.locator(".sidebar .outline-row").first()).toBeVisible();
   const before = await sizes(page);
@@ -55,7 +52,7 @@ test("Interface Text Size scales the sidebar, the tabs, the AI panel and the ico
   const after = await sizes(page);
   expect(after.outline).toBeCloseTo(before.outline * 1.25, 1);
   expect(after.composer).toBeCloseTo(before.composer * 1.25, 1);
-  expect(after.tab).toBeCloseTo(before.tab * 1.25, 1);
+  expect(after.title).toBeCloseTo(before.title * 1.25, 1);
   expect(after.bar).toBeCloseTo(before.bar * 1.25, 0);
   expect(after.barButton).toBeCloseTo(before.barButton * 1.25, 0);
   expect(after.tabIcon).toBeCloseTo(before.tabIcon * 1.25, 0);

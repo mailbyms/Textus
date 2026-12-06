@@ -48,7 +48,7 @@ stable release ([infrastructure.md](infrastructure.md#playground)).
   not Conventional Commits:
 
   ```
-  Preview tabs: a single click in the file tree opens a file to look at
+  Opening a file replaces the document on screen
   Source mode edits as plain text with colours; Enter still continues a list
   ```
 

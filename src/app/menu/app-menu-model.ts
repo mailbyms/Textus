@@ -47,9 +47,6 @@ export type NativeMenuId =
   | "toggle-split-view"
   | "toggle-read-only"
   | "toggle-zen-mode"
-  | "split-right"
-  | "split-down"
-  | "close-split"
   | "zoom-in"
   | "zoom-out"
   | "zoom-reset"
@@ -324,14 +321,6 @@ export function buildAppMenu(
           accel: shortcuts.commandPalette,
           action: { native: "command-palette" },
         },
-        "separator",
-        {
-          label: t.menuSplitRight,
-          accel: shortcuts.splitEditor,
-          action: { native: "split-right" },
-        },
-        { label: t.menuSplitDown, action: { native: "split-down" } },
-        { label: t.menuCloseSplit, action: { native: "close-split" } },
         "separator",
         { label: t.menuZoomIn, accel: "mod+=", action: { native: "zoom-in" } },
         {

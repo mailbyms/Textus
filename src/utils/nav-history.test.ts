@@ -27,7 +27,7 @@ describe("Back and Forward", () => {
     history.leave({ tabId: "gone", top: 0 });
     history.leave({ tabId: "a", top: 100 });
     history.leave({ tabId: "a", top: 120 });
-    const open = (id: string) => id !== "gone";
+    const open = (place: { tabId: string }) => place.tabId !== "gone";
     expect(history.step(-1, { tabId: "b", top: 0 }, open)).toEqual({
       tabId: "a",
       top: 100,

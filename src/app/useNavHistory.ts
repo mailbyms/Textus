@@ -2,7 +2,12 @@ import { useEffect, useRef } from "react";
 import type { DocTab } from "../document/doc-tabs";
 import { modIsMeta } from "../platform/os";
 import { comboFromEvent } from "../utils/shortcuts";
-import { frontPlace, navHistory, tabScroller } from "../utils/nav-history";
+import {
+  frontPlace,
+  navHistory,
+  tabScroller,
+  type NavPlace,
+} from "../utils/nav-history";
 
 /** Back: Ctrl+- on a Mac, as in Xcode and VS Code (⌘[ outdents a list item
  *  there); Alt+Left elsewhere. Forward adds Shift, or is Alt+Right. */
@@ -16,13 +21,16 @@ function stepOf(e: KeyboardEvent): -1 | 1 | null {
 }
 
 /** Back and Forward between the places jumps left, by key and by the mouse's
- *  back and forward buttons. */
+ *  back and forward buttons. One window shows one document, so a place in a
+ *  document since replaced is opened again. */
 export function useNavHistory(opts: {
   tabsRef: { readonly current: readonly DocTab[] };
   activeTabId: string;
   setActiveTabId: (id: string) => void;
+  /** Opens the file a place was in, again. */
+  openPath: (path: string) => Promise<void>;
 }): void {
-  const { tabsRef, activeTabId, setActiveTabId } = opts;
+  const { tabsRef, activeTabId, setActiveTabId, openPath } = opts;
   // How far down each tab was last seen: a tab just hidden reads 0.
   const tops = useRef(new Map<string, number>());
   const arriving = useRef<string | null>(null);
@@ -55,15 +63,40 @@ export function useNavHistory(opts: {
   }, [activeTabId, tabsRef]);
 
   useEffect(() => {
-    const go = (direction: -1 | 1) => {
-      const alive = (id: string) => tabsRef.current.some((t) => t.id === id);
-      const place = navHistory.step(direction, frontPlace(), alive);
+    // The document is replaced once its place is left, so a place whose tab
+    // is gone is still a place to go back to while its file can open again.
+    const usable = (place: NavPlace) =>
+      tabsRef.current.some((t) => t.id === place.tabId) || !!place.path;
+    const scrollBack = (top: number) => {
+      // The text is laid out a frame or two after it mounts; the height it
+      // reaches decides where `top` lands, so keep asking until it holds.
+      let tries = 0;
+      const tick = () => {
+        const scroller = document.querySelector<HTMLElement>(
+          '[data-active-tab="true"] .editor-scroll',
+        );
+        if (scroller) scroller.scrollTop = top;
+        if (Math.abs((scroller?.scrollTop ?? 0) - top) > 1 && ++tries < 40)
+          requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const go = async (direction: -1 | 1) => {
+      const place = navHistory.step(direction, frontPlace(), usable);
       if (!place) return;
+      const alive = tabsRef.current.some((t) => t.id === place.tabId);
+      if (!alive) {
+        if (!place.path) return;
+        arriving.current = null;
+        await openPath(place.path);
+        scrollBack(place.top);
+        return;
+      }
       if (place.tabId !== shown.current) {
         arriving.current = place.tabId;
         setActiveTabId(place.tabId);
       }
-      // After the tab is shown and has put back its own scroll.
+      // After the document is shown and has put back its own scroll.
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           const scroller = tabScroller(place.tabId);
@@ -90,5 +123,5 @@ export function useNavHistory(opts: {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("mouseup", onMouseUp);
     };
-  }, [tabsRef, setActiveTabId]);
+  }, [tabsRef, setActiveTabId, openPath]);
 }

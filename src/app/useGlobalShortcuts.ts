@@ -2,15 +2,11 @@ import { heldByPlugin } from "../plugins/contributions/editor-input";
 import { useEffect } from "react";
 import { cycleRegion, trackRegionFocus } from "./regions";
 import { useSettings, type HeadingAction } from "../prefs/SettingsContext";
-import { adjacentTabId, type DocTab } from "../document/doc-tabs";
-import { modIsMeta } from "../platform/os";
-import { macTabStep } from "./fixed-shortcuts";
 import {
   appDrawsWindowFrame,
   ownsMenuAccelerators,
 } from "../platform/window-chrome";
 import { runLocalMenuAction } from "./menu/app-menu-actions";
-import { canOpenFolder } from "../platform/capabilities";
 import { comboFromEvent } from "../utils/shortcuts";
 import { menuIpc } from "../platform/ipc";
 import { runMenuItemHere } from "../platform/menu-events";
@@ -24,7 +20,6 @@ import {
   FIND_NEXT_EVENT,
   INSERT_BLOCK_EVENT,
 } from "../utils/events";
-import { closeSplit, splitEditor, splitLayout } from "./split/split-layout";
 import { openCommandPalette } from "./command-palette-entry";
 import { isImeKeydown } from "../utils/ime";
 
@@ -64,7 +59,6 @@ export const WEBVIEW_FILE_COMMANDS: Record<string, string> = {
 };
 
 /** New Tab's second key, which no menu item carries. */
-const NEW_TAB_TOO = "mod+t";
 
 /** Edit › Replace… and Find Next where the page sees keys first; a Mac's
  *  menu items take them before. */
@@ -75,10 +69,7 @@ export const FIND_KEYS: Record<string, string> = {
 
 /** The window-wide keyboard shortcuts, fixed and configurable. */
 export function useGlobalShortcuts(opts: {
-  /** The window's tabs, read when a tab key is pressed. */
-  tabsRef: { readonly current: readonly DocTab[] };
   activeTabId: string;
-  setActiveTabId: (id: string) => void;
   saveTab: (tabId: string) => Promise<boolean>;
   requestCloseTab: (tabId: string) => void;
   toggleSourceMode: () => void;
@@ -86,14 +77,10 @@ export function useGlobalShortcuts(opts: {
   toggleAgentPanel: () => void;
   toggleSplitView: () => void;
   toggleZenMode: () => void;
-  /** Opens the sidebar on its Files tab with the search box focused. */
-  searchFiles: () => void;
   toggleTextusAi: () => void;
 }): void {
   const {
-    tabsRef,
     activeTabId,
-    setActiveTabId,
     saveTab,
     requestCloseTab,
     toggleSourceMode,
@@ -101,7 +88,6 @@ export function useGlobalShortcuts(opts: {
     toggleAgentPanel,
     toggleSplitView,
     toggleZenMode,
-    searchFiles,
     toggleTextusAi,
   } = opts;
   const { settings, setSettings } = useSettings();
@@ -135,9 +121,8 @@ export function useGlobalShortcuts(opts: {
 
       // The hidden native menu misses these while focus is in the webview, and
       // WebView2 would print the window itself on Ctrl+P.
-      const fileCommand =
-        combo === NEW_TAB_TOO ? "new-file" : WEBVIEW_FILE_COMMANDS[combo];
-      if (fileCommand && (appDrawsWindowFrame || combo === NEW_TAB_TOO)) {
+      const fileCommand = WEBVIEW_FILE_COMMANDS[combo];
+      if (fileCommand && appDrawsWindowFrame) {
         e.preventDefault();
         void menuIpc.triggerMenuItem(fileCommand);
         return;
@@ -181,21 +166,6 @@ export function useGlobalShortcuts(opts: {
         runLocalMenuAction("fullscreen");
         return;
       }
-      const tabStep =
-        macTabStep(e, modIsMeta()) ??
-        (combo === shortcuts.nextTab
-          ? 1
-          : combo === shortcuts.previousTab
-            ? -1
-            : null);
-      if (tabStep !== null) {
-        e.preventDefault();
-        // The editor's Tab handler ignores Ctrl and would indent a code block.
-        e.stopPropagation();
-        const next = adjacentTabId(tabsRef.current, activeTabId, tabStep);
-        if (next) setActiveTabId(next);
-        return;
-      }
       if (heading) {
         e.preventDefault();
         window.dispatchEvent(
@@ -233,14 +203,6 @@ export function useGlobalShortcuts(opts: {
       } else if (combo === shortcuts.commandPalette) {
         e.preventDefault();
         void openCommandPalette();
-      } else if (combo === shortcuts.splitEditor) {
-        // Split side by side, and the same keys go back to one.
-        e.preventDefault();
-        if (splitLayout()) closeSplit();
-        else splitEditor("row");
-      } else if (canOpenFolder && combo === shortcuts.searchFiles) {
-        e.preventDefault();
-        searchFiles();
       } else if (combo === shortcuts.toggleSourceMode) {
         e.preventDefault();
         toggleSourceMode();
@@ -266,16 +228,13 @@ export function useGlobalShortcuts(opts: {
   }, [
     saveTab,
     requestCloseTab,
-    tabsRef,
     activeTabId,
-    setActiveTabId,
     settings,
     toggleSourceMode,
     toggleSidebar,
     toggleAgentPanel,
     toggleSplitView,
     toggleZenMode,
-    searchFiles,
     toggleTextusAi,
     setSettings,
   ]);

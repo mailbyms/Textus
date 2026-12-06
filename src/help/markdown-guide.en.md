@@ -31,7 +31,7 @@ Subscript and superscript as in Typora and Pandoc: H~2~O (`H~2~O`), x^2^ (`x^2^`
 
 Typing `(`, `[`, `{`, a quote, or a bracket from a Chinese or Japanese input method such as `（`, `【` or `「` puts its closing partner in after the caret: typing the closer steps over it, Backspace right after the opener takes both, and with text selected the pair goes around it. **Settings → Editor & Appearance → Close (), [] and “”** turns this off.
 
-Links look like this: [the Textus repository](https://github.com/CatVinci-Studio/Textus). Ctrl/⌘+click one to follow it: a web link opens in your browser, a link to another Markdown file opens it in a tab, and a link to `#a-heading` scrolls there. A plain click puts the caret in a link and shows its Markdown, `[text](url)`, to edit in place; move the caret away and it is a link again. Inline HTML renders too, e.g. keyboard keys <kbd>Cmd</kbd> + <kbd>S</kbd>. So do `<details>` folds, HTML tables, a few inline styles (colour, background, size, weight, alignment, underline and strikethrough) and inline `<svg>`, which shows as a picture. Scripts and other HTML stay as source. A link to a heading in another file, such as `[see](notes.md#a-heading)`, opens that file at the heading. Obsidian wikilinks (`[[Note]]`, `[[Note|text]]` and `[[Note#Heading]]`) open the same way, from the document's folder or anywhere in its vault; they and `#tags` at the start of a line are saved exactly as written.
+Links look like this: [the Textus repository](https://github.com/CatVinci-Studio/Textus). Ctrl/⌘+click one to follow it: a web link opens in your browser, a link to another Markdown file opens it in this window, and a link to `#a-heading` scrolls there. A plain click puts the caret in a link and shows its Markdown, `[text](url)`, to edit in place; move the caret away and it is a link again. Inline HTML renders too, e.g. keyboard keys <kbd>Cmd</kbd> + <kbd>S</kbd>. So do `<details>` folds, HTML tables, a few inline styles (colour, background, size, weight, alignment, underline and strikethrough) and inline `<svg>`, which shows as a picture. Scripts and other HTML stay as source. A link to a heading in another file, such as `[see](notes.md#a-heading)`, opens that file at the heading. Obsidian wikilinks (`[[Note]]`, `[[Note|text]]` and `[[Note#Heading]]`) open the same way, from the document's folder or anywhere in its vault; they and `#tags` at the start of a line are saved exactly as written.
 
 **Settings → Editor & Appearance → Swatches before colour codes** puts a small square of the colour before a colour code. **In code only** draws it in inline code that is a colour, such as `#0af` or `rgb(0 128 255)`, and before the colour literals in code blocks; **Everywhere** also before one written in the text with six or eight digits, such as #ff8800, or as a colour function, such as hsl(210 100% 50%). Short codes in the text, tags like #cafe, issue numbers like #234 and links stay as they are.
 
@@ -158,40 +158,27 @@ Besides the WYSIWYG editor and source mode (`Cmd+/`), Textus has three ways to w
 - **Typewriter mode**: the line you are typing stays in the middle of the window — in the editor, source mode and Source and Preview.
 - **Zen mode** (`Cmd+Shift+J`): hides everything but the text and dims every paragraph except the one you are writing. Press `Esc` to leave.
 
-All of them are in the **View** menu and in **Settings → Editor & Appearance → View**. Each is one setting for all of Textus: switch it in any window and every tab of every window switches with it, the documents you open next come up in it, and Textus opens in it again next time.
+All of them are in the **View** menu and in **Settings → Editor & Appearance → View**. Each is one setting for all of Textus: switch it in any window and every window switches with it, the documents you open next come up in it, and Textus opens in it again next time.
 
-**View → Read Only** (also in a tab's right-click menu) keeps a document from being changed - by typing, pasting, dropping, undo, Textus AI or plugins. A padlock beside the title shows it; click it to make the document editable again.
+**View → Read Only** keeps a document from being changed - by typing, pasting, dropping, undo, Textus AI or plugins. A padlock beside the title shows it; click it to make the document editable again.
 
 **View → Command Palette…** (`Cmd+Shift+P`) finds anything the menus do, and every command a plugin adds, by typing a few letters of its name. It also changes the appearance (light, dark or the system's) and the editor theme, and turns Textus AI on or off. **Edit → Find & Replace…** (`Cmd+F`) searches the document, **Edit → Replace…** (`Cmd+Option+F`) opens it with the replace row, and `Cmd+G` goes to the next match.
 
 The **Outline** tab of the sidebar lists the document's headings; click one to go there. Right-click the outline for **Expand All** and **Collapse All**, or `Option`-click (`Alt`-click) a heading's arrow to fold or unfold them all at once.
 
-**Settings → Editor & Appearance → Interface text size** makes the text of the sidebar, tabs, menus, the AI panel and Settings larger or smaller; the document keeps its own zoom. `Ctrl+Tab` and `Ctrl+Shift+Tab` move to the next and the previous tab.
+**Settings → Editor & Appearance → Interface text size** makes the text of the sidebar, tabs, menus, the AI panel and Settings larger or smaller; the document keeps its own zoom.
 
-## Several documents at once
+## One document at a time
 
-**View → Split Right** (`Cmd+Option+S`) shows the document in front beside another, and **View → Split Down** puts one above the other. Each pane has its own tabs: a document you open goes into the pane you are in, and Split Right or Split Down splits that pane again, as often as you like.
+A window holds one document. **File → Open…**, and a file dropped on the window, put it in place of the document on screen rather than beside it. What you were writing is kept as a draft, so nothing typed is lost, and closing or quitting with unsaved work asks whether to save it. **File → Reopen Closed Document** (`Cmd+Shift+T`) brings back the document you closed, the latest first.
 
-- Drag a tab - or a file from the sidebar - to the edge of a pane, and it opens in a new pane on that side. Drag it to the outer edge of the editor and it opens beside all the panes: at the right edge of two panes one above the other, it fills the right side from top to bottom. Drop it on another pane's tabs to move it there.
-- Drag the line between two panes to resize them; double-click it to make them equal. Right-click it to turn them from side by side to one above the other, swap them, or close the split.
-- **Open to the Side** in a tab's right-click menu shows it beside the one in front.
-- Close a pane's last tab and the pane goes. The whole layout comes back when you reopen Textus.
+## Windows
 
-## Tabs and windows
+`Cmd+N` opens a new document, `Cmd+Shift+N` a new window; each window keeps its own document and comes back with it the next time Textus opens. A file opened from Explorer or Finder comes up in the window already showing it, and a window showing nothing opens it in place. **File → Copy Path** copies the full path of the document in front.
 
-`Cmd+N` (or `Cmd+T`) opens a new tab, `Cmd+Shift+N` a new window, and **File → Reopen Closed Tab** (`Cmd+Shift+T`) brings back the documents you closed, the latest first. A middle click closes a tab; a tab's right-click menu has **Close Others**, **Close Tabs to the Left** and **Close Tabs to the Right** (tabs with unsaved changes stay open), **Copy Path** and **Move to New Window**. You can also drag a tab out of the window to give it a window of its own. When Textus reopens, each window comes back with its own tabs.
+## Folders
 
-## Folders and file search
-
-**File → Open Project…** opens a whole folder in the sidebar: the file tree stays there while you open documents inside it, the folder comes back with your session, and **File → Close Project** lets the tree follow the document again. The box at the top of the sidebar's **Files** tab searches file names across the folder; `Cmd+Shift+O` jumps to it. Type to filter, `↑`/`↓` to move, `Enter` to open, `Esc` to clear. Both are on the desktop only.
-
-The tree is a small file manager too. The parent folder's name above it takes you up a level. **Sort** orders it by name or by date modified, and the filter beside the search box, **All files** or **Documents only**, applies to the tree as well as to the search. Right-click a folder, a file or the empty space below to make a **New Document** or a **New Folder** there, and drag a file or folder onto another folder to move it; an open document follows it to its new place. Nothing is ever replaced: a name already taken is refused.
-
-Drag files from Finder or File Explorer onto the window to open them: documents open in tabs, pictures go into the document where you let go, and a folder opens in the sidebar. **File → Copy Path** copies the full path of the document in front.
-
-From a terminal, `textus notes.md` opens a file in Textus; **Settings → General** installs the `textus` command if it isn't there yet. It does more without opening a window: `textus search <words>` finds them in a folder's files, `textus read` prints a PDF or Word file as Markdown, and `textus help` lists every command, plugins' included.
-
-**File → Open…** also opens a Word document (`.docx`), and so does dropping one on the window: it becomes a new Markdown document of the same name, not yet saved, with its headings, lists, tables, links, footnotes and pictures. The pictures go where **Settings → Editor & Appearance → Images** puts pasted ones once you save it, and **Save** suggests a `.md` file next to the Word file. Some formatting may look different; the Word file itself is never changed. On the desktop only.
+**File → Open Project…** names the window's folder: relative links, Obsidian wikilinks and Textus AI's questions about the project are answered inside it, and a link that matches nothing by path is looked for by name there too. The folder comes back with your session. There is no file tree to browse: documents open from **File → Open…** or by dropping them on the window, and a dropped folder becomes the project. **File → Close Project** lets links follow the document's own folder again.
 
 ## Keep running in the background
 

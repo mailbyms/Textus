@@ -1,9 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { dropPaths, mockInvoke, openApp, settled } from "./helpers";
+import { hasPlugin } from "./plugin-helpers";
 
 // Ctrl/Cmd+click on a link to a local file: what Textus opens itself (a
 // Word file) opens in a tab; anything else asks first, then opens in the
 // system's app for it; cancelled, nothing opens.
+
+const PDF_VIEWER = "catvinci.pdf-viewer";
 
 const editor = '[data-active-tab="true"] .ProseMirror';
 
@@ -63,9 +66,7 @@ test("Ctrl/Cmd+click on a Word file opens it in a tab, without asking", async ({
   await page
     .locator(`${editor} a`, { hasText: "the report" })
     .click({ modifiers: ["ControlOrMeta"] });
-  await expect(page.locator(".tab-pill-active .tab-pill-title")).toHaveText(
-    /Report/,
-  );
+  await expect(page.locator(".window-bar-title-text")).toHaveText(/Report/);
   await expect(page.locator(editor)).toContainText("Quarterly numbers.");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await calls(page, "open_linked_file")).toEqual([]);
@@ -74,14 +75,13 @@ test("Ctrl/Cmd+click on a Word file opens it in a tab, without asking", async ({
 test("a file only an official plugin opens offers that plugin, and opens with it", async ({
   page,
 }) => {
+  test.skip(!hasPlugin(PDF_VIEWER), `${PDF_VIEWER} is not in this checkout`);
   await page
     .locator(`${editor} a`, { hasText: "the scan" })
     .click({ modifiers: ["ControlOrMeta"] });
   const card = page.locator(".suggest-card");
   await expect(card).toContainText("Plugin suggestion:");
   await card.getByRole("button", { name: "Install and open" }).click();
-  await expect(page.locator(".tab-pill-active .tab-pill-title")).toHaveText(
-    /scan\.pdf/,
-  );
+  await expect(page.locator(".window-bar-title-text")).toHaveText(/scan\.pdf/);
   expect(await calls(page, "open_linked_file")).toEqual([]);
 });

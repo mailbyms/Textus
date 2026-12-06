@@ -6,13 +6,8 @@ import { fs, session, windowIpc } from "../platform/ipc";
 import { getUiState, setUiState } from "../storage/ui-state";
 import { useSettings } from "../prefs/SettingsContext";
 import { showMessage } from "../ui/app-dialog";
-import { dirname, isInside } from "../utils/path";
-import { SHOW_FOLDER_EVENT } from "../utils/events";
-import {
-  agentRootOnClose,
-  agentRootOnOpen,
-  nextTreeRoot,
-} from "../sidebar/tree-root";
+import { dirname } from "../utils/path";
+import { agentRootOnClose, agentRootOnOpen } from "../sidebar/agent-root";
 
 /** The folder the last session had open, for the window that restores the
  *  session; later windows start without one. */
@@ -32,32 +27,19 @@ function agentRootFromFolder(): string {
   return typeof saved === "string" ? saved : "";
 }
 
-/** What the tree root was worked out from: when these change, the root is
- *  worked out again (nextTreeRoot), and only then. */
-function inputsKey(
-  folder: string | null,
-  docPath: string | null,
-  fallback: string | null,
-) {
-  return [folder ?? "", docPath ?? "", fallback ?? ""].join("\n");
-}
-
 /**
- * One window's opened folder and sidebar tree root. The folder pins the root;
- * without one the tree follows the document in front. It also becomes the
- * AI's project folder unless the user chose another.
+ * One window's opened folder - what the AI's project and the note tools work
+ * in. The folder becomes the AI's project folder unless the user chose
+ * another.
  */
 export function useOpenFolder({
   activePath,
   fallback,
-  onOpened,
   folderTooBroad,
 }: {
   activePath: string | null;
-  /** The tree's root with no document saved (iOS: Documents). */
+  /** The folder used when no document is saved (iOS: Documents). */
   fallback: string | null;
-  /** Brings the Files tab into view once a folder opens. */
-  onOpened: () => void;
   /** The refusal shown for the home folder or a drive root. */
   folderTooBroad: string;
 }) {
@@ -65,44 +47,12 @@ export function useOpenFolder({
   const [folder, setFolder] = useState<string | null>(() =>
     restoredFolder(settings.restoreSessionOnStartup),
   );
-  const [tree, setTree] = useState(() => ({
-    key: inputsKey(folder, activePath, fallback),
-    root: nextTreeRoot({
-      current: null,
-      folder,
-      docPath: activePath,
-      fallback,
-    }),
-  }));
-  // Worked out while rendering, not in an effect: the tree never draws a
-  // frame at a root it is about to leave.
-  const key = inputsKey(folder, activePath, fallback);
-  let treeRoot = tree.root;
-  if (tree.key !== key) {
-    treeRoot = nextTreeRoot({
-      current: tree.root,
-      folder,
-      docPath: activePath,
-      fallback,
-    });
-    setTree({ key, root: treeRoot });
-  }
-  const setTreeRoot = useCallback(
-    (root: string) => setTree((prev) => ({ ...prev, root })),
-    [],
-  );
-  // A plugin's textus.showFolder: a folder inside the open one, only.
-  useEffect(() => {
-    const show = (event: Event) => {
-      const path = (event as CustomEvent<unknown>).detail;
-      // Inside the project, or inside what the tree shows without one.
-      const top = folder ?? treeRoot;
-      if (typeof path === "string" && top && isInside(path, top))
-        setTreeRoot(path);
-    };
-    window.addEventListener(SHOW_FOLDER_EVENT, show);
-    return () => window.removeEventListener(SHOW_FOLDER_EVENT, show);
-  }, [folder, treeRoot, setTreeRoot]);
+  // Set with the state, not after it: Close Project may come from a menu the
+  // moment Open Project's dialog closes, before React has rendered.
+  const folderRef = useRef(folder);
+  // The AI's folder this window set, for the same reason: the settings it
+  // wrote may not have come back yet when Close Project comes.
+  const appliedAgentRoot = useRef<string | null>(null);
 
   // Read when a folder opens or closes, not captured: the menu bridge and
   // the pending-folder drain call these from long-lived handlers.
@@ -117,48 +67,39 @@ export function useOpenFolder({
     latest.current = { folder, settings, setSettings, activePath, fallback };
   });
 
-  const openFolder = useCallback(
-    (path: string) => {
-      const now = latest.current;
-      setFolder(path);
-      setTree({
-        key: inputsKey(path, now.activePath, now.fallback),
-        root: path,
-      });
-      setUiState("openFolder", path);
-      void session.addRecentFolder(path).catch(() => {});
-      const agentRoot = agentRootOnOpen(
-        now.settings.agentWorkspaceRoot,
-        agentRootFromFolder(),
-        path,
-      );
-      if (agentRoot !== null) {
-        now.setSettings({ agentWorkspaceRoot: agentRoot });
-        setUiState("agentRootFromFolder", agentRoot);
-      }
-      onOpened();
-    },
-    [onOpened],
-  );
+  const openFolder = useCallback((path: string) => {
+    const now = latest.current;
+    folderRef.current = path;
+    setFolder(path);
+    setUiState("openFolder", path);
+    void session.addRecentFolder(path).catch(() => {});
+    const agentRoot = agentRootOnOpen(
+      now.settings.agentWorkspaceRoot,
+      agentRootFromFolder(),
+      path,
+    );
+    if (agentRoot !== null) {
+      appliedAgentRoot.current = agentRoot;
+      now.setSettings({ agentWorkspaceRoot: agentRoot });
+      setUiState("agentRootFromFolder", agentRoot);
+    }
+  }, []);
 
   const closeFolder = useCallback(() => {
-    const now = latest.current;
+    const now = { ...latest.current, folder: folderRef.current };
     if (!now.folder) return;
     const agentRoot = agentRootOnClose(
-      now.settings.agentWorkspaceRoot,
+      appliedAgentRoot.current ?? now.settings.agentWorkspaceRoot,
       agentRootFromFolder(),
       now.folder,
     );
     if (agentRoot !== null) {
+      appliedAgentRoot.current = null;
       now.setSettings({ agentWorkspaceRoot: agentRoot });
       setUiState("agentRootFromFolder", "");
     }
+    folderRef.current = null;
     setFolder(null);
-    // Back to following the document.
-    setTree({
-      key: inputsKey(null, now.activePath, now.fallback),
-      root: now.activePath ? dirname(now.activePath) : now.fallback,
-    });
     setUiState("openFolder", null);
   }, []);
 
@@ -183,12 +124,10 @@ export function useOpenFolder({
 
   return {
     folder,
-    treeRoot,
-    setTreeRoot,
+    /** What the note tools fall back to: the document's own folder. */
+    folderRoot: folder ?? (activePath ? dirname(activePath) : fallback),
     openFolder,
     openFolderDialog,
     closeFolder,
   };
 }
-
-export type OpenFolder = ReturnType<typeof useOpenFolder>;

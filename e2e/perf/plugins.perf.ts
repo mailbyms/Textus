@@ -18,7 +18,8 @@ import {
 // Each official plugin alone, none, and all of them, with a folder of
 // thousands of notes open and its 1.2-million-character document in front:
 // opening, what runs while nothing is typed, typing in the middle and
-// switching to a small note. Asserts nothing about the numbers.
+// a small note opened in place of the big one. It asserts nothing
+// about the numbers.
 // Env: PERF_PLUGINS (ids, or none / all), PERF_NOTES (default 5000),
 // PERF_CHARS (default 60), PERF_LABEL.
 
@@ -191,7 +192,7 @@ for (const set of SETS) {
     const panels = await openPluginPanels(page);
     const idleMs = await idle(page, 8000);
     const typed = await typeMiddle(page);
-    const switchMs = await openSmall(page);
+    const smallNoteMs = await openSmall(page);
     const row = {
       set: set.name,
       plugins: set.ids.length,
@@ -203,7 +204,7 @@ for (const set of SETS) {
       keyP50: r1(pct(typed.latencies, 0.5)),
       keyP95: r1(pct(typed.latencies, 0.95)),
       typingLongMs: r1(typed.longMs),
-      switchMs: r1(switchMs),
+      smallNoteMs: r1(smallNoteMs),
       errors: errors.length,
       firstError: errors[0]?.slice(0, 160) ?? "",
     };

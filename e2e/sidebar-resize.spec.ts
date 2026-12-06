@@ -47,12 +47,9 @@ test("dragging the sidebar's edge resizes it; it comes back as it was left: open
     )
     .toBe("320");
 
-  // On another tab than the files.
+  // On another tab than the outline.
   const tabs = page.locator(".sidebar-tabs");
   const outlineTab = tabs.getByRole("button", { name: "大纲" });
-  const filesTab = tabs.getByRole("button", { name: "文件树" });
-  await expect(filesTab).toHaveClass(/sidebar-tab-active/);
-  await outlineTab.click();
   await expect(outlineTab).toHaveClass(/sidebar-tab-active/);
 
   const reload = async () => {
@@ -65,7 +62,6 @@ test("dragging the sidebar's edge resizes it; it comes back as it was left: open
   expect(await sidebarWidth(page)).toBe(320);
   expect(await mainPaneLeft(page)).toBe(320);
   await expect(outlineTab).toHaveClass(/sidebar-tab-active/);
-  await expect(filesTab).not.toHaveClass(/sidebar-tab-active/);
 
   // Closed again, it comes back closed.
   await emit(page, "menu-toggle-sidebar");

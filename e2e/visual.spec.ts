@@ -446,9 +446,9 @@ test("a help guide opens once, however many times it is asked for at once", asyn
     ).__devEmitTauriEvent;
     for (let i = 0; i < 4; i++) emit("menu-open-help", "markdown");
   });
-  await expect(
-    page.locator(".tab-pill", { hasText: "Markdown 指南" }),
-  ).toHaveCount(1);
+  await expect(page.locator(".window-bar-title-text")).toHaveText(
+    "Markdown 指南",
+  );
 });
 
 test("an open guide switches language with the UI", async ({ page }) => {
@@ -463,18 +463,21 @@ test("an open guide switches language with the UI", async ({ page }) => {
   await expect(page.locator(".milkdown h1").first()).toContainText("Guide");
 });
 
-test("menu events: New File opens one tab after edits, Zen and Split View respond", async ({
+test("menu events: New File takes the document's place after edits, Zen and Split View respond", async ({
   page,
 }) => {
   await openApp(page);
   const tabs = page.locator("[data-active-tab]");
-  const before = await tabs.count();
   // Edits re-render App with new handlers; one menu click must still run
   // once.
   await pasteMarkdown(page, "some words");
   await page.keyboard.type(" and more");
   await emit(page, "menu-new-file");
-  await expect(tabs).toHaveCount(before + 1);
+  // One document: the new one is in the edited one's place.
+  await expect(tabs).toHaveCount(1);
+  await expect(
+    page.locator('[data-active-tab="true"] .ProseMirror'),
+  ).toHaveText("");
 
   await emit(page, "menu-toggle-zen-mode");
   await expect(page.locator(".zen-hint")).toBeVisible();

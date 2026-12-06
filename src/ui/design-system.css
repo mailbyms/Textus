@@ -196,7 +196,6 @@
 :is(
   .window-bar,
   .sidebar,
-  .tab-bar,
   .floating-surface,
   .settings-panel,
   .language-welcome,
@@ -279,7 +278,6 @@
     .bottom-card,
     .settings-panel,
     .agent-panel,
-    .tab-pill-active,
     .tree-row-active,
     .sidebar-tab-active,
     .settings-nav-item-active
@@ -287,7 +285,7 @@
     border: 1px solid CanvasText;
   }
 
-  :where(.tree-row-active, .tab-pill-active, [aria-selected="true"]) {
+  :where(.tree-row-active, [aria-selected="true"]) {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
@@ -534,13 +532,11 @@
     .window-bar-toggle,
     .window-bar-sidebar-toggle,
     .window-menu-button,
-    .tree-tool,
     .icon-button,
     .tx-icon-button,
     .inline-chat-header-button,
     .inline-chat-attach,
     .inline-chat-toggle,
-    .tab-bar-add,
     .sidebar-tab,
     .window-caption-button,
     .window-bar-lock,
@@ -555,7 +551,6 @@
 :is(
   .inline-chat-header-button,
   .quick-ask-pending-nav-button,
-  .tree-tool,
   .icon-button,
   .tx-icon-button,
   .inline-chat-attach,
@@ -580,7 +575,6 @@
 :is(
   .inline-chat-header-button,
   .quick-ask-pending-nav-button,
-  .tree-tool,
   .tx-icon-button
 ) {
   width: calc(24px * var(--chrome-scale));
@@ -602,7 +596,6 @@
 :is(
     .inline-chat-header-button,
     .quick-ask-pending-nav-button,
-    .tree-tool,
     .icon-button,
     .tx-icon-button,
     .inline-chat-attach,
@@ -616,7 +609,6 @@
 :is(
     .inline-chat-header-button,
     .quick-ask-pending-nav-button,
-    .tree-tool,
     .icon-button,
     .tx-icon-button,
     .inline-chat-attach,
@@ -641,7 +633,6 @@
       .project-bar-naming button,
       .inline-chat-header-button,
       .quick-ask-pending-nav-button,
-      .tree-tool,
       .icon-button,
       .tx-icon-button,
       .inline-chat-attach,
@@ -653,9 +644,8 @@
   }
 }
 
-/* Tabs: a document's and the sidebar's share one look - a capsule that takes
-   the chosen fill - so each bar sets only its layout and type. */
-:is(.tab-pill, .sidebar-tab) {
+/* The sidebar's tabs: a capsule that takes the chosen fill. */
+.sidebar-tab {
   border-radius: var(--shape-pill);
   corner-shape: round;
   background: transparent;
@@ -666,23 +656,18 @@
     color var(--dur-fast) var(--ease-standard);
 }
 
-:is(.tab-pill, .sidebar-tab):hover {
+.sidebar-tab:hover {
   background: var(--ui-hover);
 }
 
-:is(.tab-pill-active, .sidebar-tab-active) {
+.sidebar-tab-active {
   background: var(--ui-selected);
   color: var(--ui-selected-text);
 }
 
 /* Selects: one look - a drawn chevron in place of the native arrow - in
    two sizes like the buttons. */
-:is(
-  .settings-select,
-  .inline-chat-mode,
-  .file-search-scope,
-  .paper-outline-kind
-) {
+:is(.settings-select, .inline-chat-mode, .paper-outline-kind) {
   appearance: none;
   -webkit-appearance: none;
   min-height: var(--control-height);
@@ -702,18 +687,13 @@
   transition: border-color var(--dur-fast) var(--ease-standard);
 }
 
-:is(.inline-chat-mode, .file-search-scope, .paper-outline-kind) {
+:is(.inline-chat-mode, .paper-outline-kind) {
   min-height: var(--control-height-sm);
   padding-left: 8px;
   font-size: var(--text-secondary);
 }
 
-:is(
-  .settings-select,
-  .inline-chat-mode,
-  .file-search-scope,
-  .paper-outline-kind
-):hover {
+:is(.settings-select, .inline-chat-mode, .paper-outline-kind):hover {
   border-color: color-mix(in srgb, var(--ui-muted) 45%, var(--ui-border));
 }
 

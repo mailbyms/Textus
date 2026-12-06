@@ -76,9 +76,7 @@ test("an edited document is written back once typing rests", async ({
   expect((await disk(page)).files[PATH].text).toBe(
     "# Notes\r\n\r\nSaved text. More.\r\n",
   );
-  await expect(page.locator(".unsaved-dot, .tab-pill-dirty-dot")).toHaveCount(
-    0,
-  );
+  await expect(page.locator(".unsaved-dot, .unsaved-dot")).toHaveCount(0);
   await page.keyboard.press("ControlOrMeta+z");
   await expect(page.locator(editor)).not.toContainText("More.");
 });

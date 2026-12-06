@@ -35,9 +35,9 @@ describe("commands", () => {
 });
 
 describe("sidebar tabs", () => {
-  it("are Files and Outline, then any added", () => {
+  it("are Outline, then any added", () => {
     const t = resolveStrings("en");
-    expect(sidebarTabs().map((tab) => tab.id)).toEqual(["tree", "outline"]);
+    expect(sidebarTabs().map((tab) => tab.id)).toEqual(["outline"]);
     const remove = registerSidebarTab({
       id: "example",
       label: () => "Example",
@@ -46,7 +46,7 @@ describe("sidebar tabs", () => {
     });
     expect(sidebarTabs().at(-1)?.label(t)).toBe("Example");
     remove();
-    // One no longer there is Files.
-    expect(sidebarTab("example").id).toBe("tree");
+    // One no longer there is Outline.
+    expect(sidebarTab("example").id).toBe("outline");
   });
 });

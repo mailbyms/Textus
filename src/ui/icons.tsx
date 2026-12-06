@@ -119,32 +119,6 @@ export function NewFolderIcon({ className }: IconProps) {
   );
 }
 
-/** The tree's New Document: a page with a plus. */
-export function NewDocumentIcon({ className }: IconProps) {
-  return (
-    <svg
-      className={className}
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-    >
-      <path
-        d="M3.5 2C3.5 1.72 3.72 1.5 4 1.5H9L12.5 5V13.5C12.5 13.78 12.28 14 12 14H4C3.72 14 3.5 13.78 3.5 13.5V2Z"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8 7V11.5M5.75 9.25H10.25"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function MarkdownFileIcon({ className }: IconProps) {
   return (
     <svg
@@ -238,25 +212,6 @@ export function GenericFileIcon({ className }: IconProps) {
       />
       <path
         d="M9 1.5V5H12.5"
-        stroke="currentColor"
-        strokeWidth="1.1"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-export function TreeTabIcon({ className }: IconProps) {
-  return (
-    <svg
-      className={className}
-      width="15"
-      height="15"
-      viewBox="0 0 16 16"
-      fill="none"
-    >
-      <path
-        d={FOLDER_PATH}
         stroke="currentColor"
         strokeWidth="1.1"
         strokeLinejoin="round"
@@ -647,26 +602,6 @@ export function ArrowUpIcon({ className }: IconProps) {
         strokeWidth="1.3"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** The file tree's sort: three lines, shorter each. */
-export function SortIcon({ className }: IconProps) {
-  return (
-    <svg
-      className={className}
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="none"
-    >
-      <path
-        d="M3 4.5H13M3 8H10M3 11.5H7"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
       />
     </svg>
   );

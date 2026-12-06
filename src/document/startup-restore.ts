@@ -11,19 +11,12 @@ import {
   type DocTab,
   type HelpDoc,
 } from "./doc-tabs";
-import type { NewDocumentMode } from "../prefs/SettingsContext";
 import { setTabJump } from "../editor/tab-jump";
-import { lastCaret } from "./last-carets";
 import { isWordDocument } from "./word-import";
 import { loadPlugins } from "../plugins/manager";
 import { customEditorFor } from "../plugins/store/plugin-lookup";
+import { lastCaret } from "./last-carets";
 import { keptTabsRestored, readKeptTabs, type KeptTab } from "./reload-tabs";
-
-/** Whether a plugin opens `path` in a tab of its own (a PDF). */
-async function opensInPlugin(path: string): Promise<boolean> {
-  await loadPlugins().catch(() => {});
-  return customEditorFor(path) !== null;
-}
 
 // Module-scoped, not a ref: StrictMode runs mount effects twice, and this
 // drain is a destructive pull from shared queues. Each window is its own
@@ -33,7 +26,6 @@ let drained = false;
 export interface StartupRestoreOptions {
   activeTabId: string;
   enableDraftRecovery: boolean;
-  newDocumentMode: NewDocumentMode;
   language: string;
   onboardingShown: boolean;
   setTabs: (updater: (prev: DocTab[]) => DocTab[]) => void;
@@ -44,14 +36,18 @@ export interface StartupRestoreOptions {
     open?: { restoreCaret?: boolean },
   ) => Promise<void>;
   openFile: (path: string, open?: { restoreCaret?: boolean }) => Promise<void>;
-  /** Opens `path` in tab `tabId`, in place of what it holds. */
-  replaceTabWithFile: (tabId: string, path: string) => Promise<void>;
   /** Reopened documents come back at the caret they were left at. */
   restoreCarets: boolean;
   /** Nothing to open: the start page instead of a blank document. */
   launchStartPage: boolean;
   startTutorial: (tabId: string) => void;
   stopTutorial: () => void;
+}
+
+/** Whether a plugin opens `path` in its own document view (a PDF). */
+async function opensInPlugin(path: string): Promise<boolean> {
+  await loadPlugins().catch(() => {});
+  return customEditorFor(path) !== null;
 }
 
 /** A kept tab as it was, its text read again from disk unless it had
@@ -135,15 +131,6 @@ export function useStartupRestore(options: StartupRestoreOptions): void {
         });
         return;
       }
-      // A tab dragged out of another window. Checked first: the draft drain
-      // below would otherwise re-add it, since its source window clears its
-      // snapshot asynchronously.
-      const detached = canUseWindows ? await windowIpc.takeDetachedTab() : null;
-      if (detached) {
-        opts.stopTutorial();
-        loadIntoInitialTab(detached);
-        return;
-      }
       // Recovered drafts from a crash or forced quit, added as extra tabs
       // without stealing focus. Skipped while the privacy toggle is off.
       const draftSnapshots = opts.enableDraftRecovery
@@ -215,49 +202,32 @@ export function useStartupRestore(options: StartupRestoreOptions): void {
         });
         opts.setTabs((prev) => prev.filter((tab) => tab.id !== recovered.id));
       };
-      if (opts.newDocumentMode === "tab") {
-        const paths = await windowIpc.takePendingOpenPaths();
-        if (paths.length > 0) {
-          opts.stopTutorial();
-          const [first, ...rest] = paths;
-          const recovered = recoveredFor(first);
-          if (recovered) {
-            loadRecoveredIntoInitialTab(recovered);
-          } else if (isWordDocument(first) || (await opensInPlugin(first))) {
-            // Converted into the initial tab, or shown there by a plugin.
-            await opts.replaceTabWithFile(opts.activeTabId, first);
-          } else {
-            const { content: text, diskMtime } = await readDocFromDisk(first);
-            restoreCaret(first, diskMtime);
-            loadIntoInitialTab({
-              path: first,
-              content: text,
-              savedContent: text,
-              diskMtime,
-            });
-          }
-          for (const p of rest) {
-            // Its recovered tab is already open: that is this document.
-            if (recoveredFor(p)) continue;
-            await opts.openPathInTab(p, { restoreCaret: true });
-          }
-          return;
+      // This window's first document: one opened from outside, or the
+      // document it had last session. Any others take its place in turn.
+      const [pending, ...rest] = await windowIpc.takePendingWindowPaths();
+      if (pending) {
+        opts.stopTutorial();
+        const recovered = recoveredFor(pending);
+        if (recovered) {
+          loadRecoveredIntoInitialTab(recovered);
+        } else if (isWordDocument(pending) || (await opensInPlugin(pending))) {
+          // A conversion or a plugin view takes the initial slot.
+          await opts.openFile(pending, { restoreCaret: true });
+        } else {
+          const { content, diskMtime } = await readDocFromDisk(pending);
+          restoreCaret(pending, diskMtime);
+          loadIntoInitialTab({
+            path: pending,
+            content,
+            savedContent: content,
+            diskMtime,
+          });
         }
-      } else {
-        // This window's documents: one opened from outside, or the tabs it
-        // had last session.
-        const [pending, ...rest] = await windowIpc.takePendingWindowPaths();
-        if (pending) {
-          opts.stopTutorial();
-          const recovered = recoveredFor(pending);
-          if (recovered) loadRecoveredIntoInitialTab(recovered);
-          else await opts.openFile(pending, { restoreCaret: true });
-          for (const p of rest) {
-            if (recoveredFor(p)) continue;
-            await opts.openPathInTab(p, { restoreCaret: true });
-          }
-          return;
+        for (const p of rest) {
+          if (recoveredFor(p)) continue;
+          await opts.openPathInTab(p, { restoreCaret: true });
         }
+        return;
       }
       // iOS: the document that was open last time.
       const last = isIOSApp ? await lastIOSDocument() : null;

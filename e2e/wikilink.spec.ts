@@ -39,8 +39,6 @@ test("a plain click on a wikilink places the caret; Ctrl/Cmd+click opens the not
   await page
     .locator(`${editor} .wikilink`)
     .click({ modifiers: ["ControlOrMeta"] });
-  await expect(page.locator(".tab-pill-active .tab-pill-title")).toHaveText(
-    /Page/,
-  );
-  await expect(page.locator(".ProseMirror")).toHaveCount(before + 1);
+  await expect(page.locator(".window-bar-title-text")).toHaveText(/Page/);
+  await expect(page.locator(".ProseMirror")).toHaveCount(1);
 });

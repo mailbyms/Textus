@@ -31,8 +31,6 @@ const PNG = Buffer.from(
   "base64",
 );
 
-const editor = '[data-active-tab="true"] .ProseMirror';
-
 /** What the page keeps while it is measured (installed before load). */
 function installProbes() {
   type Stats = Record<string, { ms: number; calls: number }>;
@@ -451,55 +449,6 @@ async function jumpToEnd(page: Page) {
   });
 }
 
-/** Ctrl+Tab between it and a small document: the time until the large one
- *  is drawn in front again, which lays it out anew (back tabs are hidden). */
-async function switchTabs(page: Page, count: number) {
-  await page.evaluate(() => {
-    const w = window as unknown as Record<string, unknown> & {
-      __devEmitTauriEvent: (name: string, payload: unknown) => void;
-    };
-    (w.__devFiles as Record<string, string>)["/bench/small.md"] =
-      "# Small\n\nA short note.\n";
-    w.__devEmitTauriEvent("tauri://drag-drop", {
-      paths: ["/bench/small.md"],
-      position: { x: 0, y: 0 },
-    });
-  });
-  await expect(page.locator(editor)).toContainText("A short note.");
-  const times: number[] = [];
-  for (let i = 0; i < count * 2; i++) {
-    const toLarge = i % 2 === 0;
-    // Ctrl+Tab sent from the page (no round trip in the time), as many
-    // times as it takes; the last one is timed.
-    const ms = await page.evaluate(async (toLarge) => {
-      const front = () =>
-        document.querySelector('[data-active-tab="true"] .ProseMirror')
-          ?.textContent ?? "";
-      const there = () => front().includes("A short note.") !== toLarge;
-      for (let tries = 0; tries < 4; tries++) {
-        const start = performance.now();
-        window.dispatchEvent(
-          new KeyboardEvent("keydown", {
-            key: "Tab",
-            code: "Tab",
-            ctrlKey: true,
-            bubbles: true,
-          }),
-        );
-        while (!there() && performance.now() - start < 2000)
-          await new Promise((r) => requestAnimationFrame(r));
-        if (!there()) continue;
-        await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
-        return performance.now() - start;
-      }
-      throw new Error("Ctrl+Tab never brought the tab to the front");
-    }, toLarge);
-    if (toLarge) times.push(ms);
-    await page.waitForTimeout(300);
-  }
-  return times;
-}
-
 /** One character typed, then at once File > Save, to the write reaching
  *  "disk": the save serializes what the debounced report hasn't yet. */
 async function saveAfterEdit(page: Page, path: string) {
@@ -558,7 +507,7 @@ for (const doc of docs) {
     await page.addInitScript(installProbes);
     // Tabs, not windows: the tab switch below needs two in one window.
     await openApp(page, {
-      settings: { language: "en", newDocumentMode: "tab" },
+      settings: { language: "en" },
     });
     const path = `/bench/${doc.name}.md`;
 
@@ -592,7 +541,6 @@ for (const doc of docs) {
     const jump = await jumpToEnd(page);
     await caretToMiddle(page);
     const save = await saveAfterEdit(page, path);
-    const tabs = await switchTabs(page, 5);
 
     // The costliest plugin hooks while typing: ms per call.
     const topPlugins = Object.fromEntries(
@@ -632,8 +580,6 @@ for (const doc of docs) {
       jumpMs: Math.round(jump.ms),
       saveP50: r1(pct(save, 0.5)),
       saveMax: r1(Math.max(...save)),
-      tabSwitchP50: Math.round(pct(tabs, 0.5)),
-      tabSwitchMax: Math.round(Math.max(...tabs)),
       topPlugins,
     };
     console.log(JSON.stringify(result, null, 1));

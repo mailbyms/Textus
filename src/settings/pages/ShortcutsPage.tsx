@@ -25,8 +25,8 @@ export function ShortcutsPage({
     settings.commandShortcuts[command.id] ?? command.shortcut ?? "";
   return (
     <>
-      {/* Most used first: finding, moving between tabs, the window's panels
-            and modes, then the AI's keys. */}
+      {/* Most used first: finding, the window's panels and modes, then the
+            AI's keys. */}
       {(
         [
           [
@@ -34,9 +34,6 @@ export function ShortcutsPage({
             [
               ["commandPalette", t.shortcutCommandPalette],
               ["findReplace", plain(t.menuFindReplace)],
-              ["searchFiles", t.shortcutSearchFiles],
-              ["nextTab", t.shortcutNextTab],
-              ["previousTab", t.shortcutPreviousTab],
             ],
           ],
           [

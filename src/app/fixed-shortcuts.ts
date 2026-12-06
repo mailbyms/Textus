@@ -22,20 +22,6 @@ export interface FixedShortcutGroup {
   items: FixedShortcut[];
 }
 
-/** macOS's own Next/Previous Tab keys, matched by physical key: the shifted
- *  character differs between keyboard layouts. */
-export const MAC_NEXT_TAB = "mod+shift+]";
-export const MAC_PREVIOUS_TAB = "mod+shift+[";
-
-/** ⌘⇧] and ⌘⇧[ on a Mac or an iPad keyboard: 1 for the next tab, -1 for the
- *  previous one, null for any other key. */
-export function macTabStep(e: KeyboardEvent, mac: boolean): 1 | -1 | null {
-  if (!mac || !e.metaKey || !e.shiftKey || e.altKey || e.ctrlKey) return null;
-  if (e.code === "BracketRight") return 1;
-  if (e.code === "BracketLeft") return -1;
-  return null;
-}
-
 /** The editor's own block keys, named for Settings. */
 function editorKeys(t: Strings): FixedShortcut[] {
   const heading = (n: number) =>
@@ -117,10 +103,6 @@ export function fixedShortcutGroups(
     // F11 is the app's own handler where it draws the frame; on a Mac the
     // native View menu names its fullscreen key itself.
     view.items = view.items.filter((item) => !item.combos.includes("f11"));
-    view.items.push(
-      { label: t.shortcutNextTab, combos: [MAC_NEXT_TAB] },
-      { label: t.shortcutPreviousTab, combos: [MAC_PREVIOUS_TAB] },
-    );
   }
 
   // One Format group, where it has always been: Bold and Italic, the

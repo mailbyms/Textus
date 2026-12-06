@@ -38,7 +38,9 @@ test("each title opens its list; the pointer and ← / → move along", async ({
   await expect(menubar.getByRole("menuitem").first()).toHaveText("File");
   await menubar.getByRole("menuitem", { name: "File" }).click();
   const list = page.locator(".app-menu");
-  await expect(list.getByRole("menuitem", { name: /New Tab/ })).toBeVisible();
+  await expect(
+    list.getByRole("menuitem", { name: /New Document/ }),
+  ).toBeVisible();
   // Its own list only: no other top-level title in it.
   await expect(list.getByRole("menuitem", { name: "Edit" })).toHaveCount(0);
 
@@ -50,7 +52,9 @@ test("each title opens its list; the pointer and ← / → move along", async ({
   );
 
   await page.keyboard.press("ArrowLeft");
-  await expect(list.getByRole("menuitem", { name: /New Tab/ })).toBeVisible();
+  await expect(
+    list.getByRole("menuitem", { name: /New Document/ }),
+  ).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(list.getByRole("menuitem", { name: /Undo/ })).toBeVisible();
 
@@ -74,7 +78,9 @@ test("each title opens its list; the pointer and ← / → move along", async ({
 
   await menubar.getByRole("menuitem", { name: "File" }).click();
   // The list takes the focus, for the arrow keys; Escape closes it.
-  await expect(list.getByRole("menuitem", { name: /New Tab/ })).toBeFocused();
+  await expect(
+    list.getByRole("menuitem", { name: /New Document/ }),
+  ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator(".app-menu")).toHaveCount(0);
 });

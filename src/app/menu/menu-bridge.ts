@@ -31,7 +31,6 @@ import type { DocTab, HelpDoc } from "../../document/doc-tabs";
 import type { Strings } from "../../i18n/strings";
 import type { PandocSettings } from "../../export/pandoc-options";
 import type { DiagramEngine, Shortcuts } from "../../prefs/SettingsContext";
-import { closeSplit, splitEditor } from "../split/split-layout";
 import { openCommandPalette } from "../command-palette-entry";
 import { copyPath } from "../../clipboard/copy-path";
 import { openReportProblem } from "../report/report-open";
@@ -212,9 +211,6 @@ export function useMenuBridge(handlers: MenuBridgeHandlers): void {
         "menu-command-palette",
         () => void openCommandPalette(),
       ),
-      listenToThisWindow("menu-split-right", () => splitEditor("row")),
-      listenToThisWindow("menu-split-down", () => splitEditor("column")),
-      listenToThisWindow("menu-close-split", () => closeSplit()),
       // Edit > Copy and Paste as Plain Text run in the editor on screen.
       listenToThisWindow("menu-select-all", () => editInFocus("select-all")),
       listenToThisWindow("menu-undo", () => editInFocus("undo")),

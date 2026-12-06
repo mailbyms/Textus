@@ -9,7 +9,7 @@ import { ContextMenu } from "../ui/ContextMenu";
 import { Presence } from "../ui/usePresence";
 import { noteJump } from "../utils/nav-history";
 import { setTabJump } from "../editor/tab-jump";
-import "./FileTree.css";
+import "./Outline.css";
 
 interface OutlineProps {
   content: string;
@@ -110,7 +110,7 @@ export function Outline({ content, tabId }: OutlineProps) {
   // A tree: arrow keys fold and walk it, Enter goes to the heading.
   return (
     <div
-      className="file-tree"
+      className="outline-tree"
       ref={treeRef}
       role="tree"
       aria-label={t.outlineTab}

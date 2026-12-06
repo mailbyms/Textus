@@ -47,10 +47,9 @@
 }
 
 /* The title row here is the status bar plus 44pt, not the desktop's 28px, so
-   the column's 3rem no longer clears it. A tab bar, when shown, clears it
-   already. */
+   the column's 3rem no longer clears it. */
 :root[data-window-chrome="mobile"]
-  .main-pane:not(:has(> .tab-bar))
+  .main-pane
   :is(.editor-content:not(.typewriter-active), .source-view .cm-scroller) {
   padding-top: calc(var(--mobile-top) + 1.5rem);
 }

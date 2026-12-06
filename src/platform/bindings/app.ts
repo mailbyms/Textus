@@ -27,29 +27,6 @@ export const commands = {
 	 *  whatever the tab setting.
 	 */
 	open_path_in_new_window: (path: string) => __TAURI_INVOKE<void>("open_path_in_new_window", { path }),
-	take_detached_tab: () => __TAURI_INVOKE<DetachedTab_Serialize | null>("take_detached_tab"),
-	/**
-	 *  A tab's own right-click Move to New Window: the tab handed to a fresh
-	 *  window, which takes it as it opens.
-	 */
-	move_tab_to_new_window: (tab: DetachedTab_Deserialize) => __TAURI_INVOKE<null>("move_tab_to_new_window", { tab }),
-	/**
-	 *  Physical-pixel screen bounds of every open window, so a single-tab window
-	 *  dragged by its title bar can spot entering another window's tab row.
-	 */
-	list_window_bounds: () => __TAURI_INVOKE<WindowBounds[]>("list_window_bounds"),
-	/**
-	 *  Tauri's onMoved has no "drag ended" event, so on the first onMoved the
-	 *  frontend starts this: a thread streams `window-drag-tick` {x, y, down} until the
-	 *  button is released. Returns false when there is nothing to track.
-	 */
-	start_window_drag_tracking: () => __TAURI_INVOKE<boolean>("start_window_drag_tracking"),
-	/**
-	 *  The floating tab. Once a tab is in flight its document is handed to Rust and
-	 *  its source is gone (destroy is what macOS honors mid-drag). This thread polls
-	 *  the cursor until release: over a tab row the tab lands there, else in a new window.
-	 */
-	start_floating_tab_drag: (tab: DetachedTab_Deserialize, title: string, dirty: boolean, destroySource: boolean) => __TAURI_INVOKE<null>("start_floating_tab_drag", { tab, title, dirty, destroySource }),
 	/**
 	 *  Where a floating view can float over the desktop: the platforms whose
 	 *  windows can be transparent without a compositor to ask.
@@ -263,56 +240,6 @@ export type DefaultEditorStatus = {
 	chooseInSettings: boolean,
 };
 
-/**
- *  A tab dragged out of the tab bar, carrying its live content (it may be
- *  unsaved). Keyed by the one new window's label, a 1:1 handoff.
- */
-export type DetachedTab = DetachedTab_Serialize | DetachedTab_Deserialize;
-
-/**
- *  A tab dragged out of the tab bar, carrying its live content (it may be
- *  unsaved). Keyed by the one new window's label, a 1:1 handoff.
- */
-export type DetachedTab_Deserialize = {
-	path?: string | null,
-	content: string,
-	savedContent: string,
-	/**
-	 *  The source tab's disk-mtime snapshot, so the receiving window's
-	 *  external-change detection keeps its baseline.
-	 */
-	diskMtime?: number | null,
-	/**
-	 *  Bundled Help doc id when the dragged tab is a Help document, keeping its
-	 *  title and dedupe in the new window.
-	 */
-	helpDoc?: string | null,
-	/**  The Word document an unsaved tab was opened from. */
-	importedFrom?: string | null,
-};
-
-/**
- *  A tab dragged out of the tab bar, carrying its live content (it may be
- *  unsaved). Keyed by the one new window's label, a 1:1 handoff.
- */
-export type DetachedTab_Serialize = {
-	path: string | null,
-	content: string,
-	savedContent: string,
-	/**
-	 *  The source tab's disk-mtime snapshot, so the receiving window's
-	 *  external-change detection keeps its baseline.
-	 */
-	diskMtime: number | null,
-	/**
-	 *  Bundled Help doc id when the dragged tab is a Help document, keeping its
-	 *  title and dedupe in the new window.
-	 */
-	helpDoc?: string,
-	/**  The Word document an unsaved tab was opened from. */
-	importedFrom?: string,
-};
-
 /**  A stylesheet fetched to install the theme, which counts the install. */
 export type GalleryInstall = {
 	/**  The catalog's `updated`, which stands for a theme's version. */
@@ -509,17 +436,4 @@ export type WebAssetKind =
 "font" | 
 /**  A picture: a data URL. */
 "image";
-
-export type WindowBounds = {
-	label: string,
-	x: number,
-	y: number,
-	width: number,
-	height: number,
-	/**
-	 *  Physical-per-logical-pixel ratio for this window, which may sit on a
-	 *  different-DPI display. Always finite, so specta types it `number`.
-	 */
-	scaleFactor: number,
-};
 

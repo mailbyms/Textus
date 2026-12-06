@@ -12,11 +12,11 @@ import {
 import {
   makeBlankTab,
   readDocFromDisk,
-  tabIsUntouchedDraft,
+  tabIsDirty,
   windowIsUntouched,
   type DocTab,
 } from "../document/doc-tabs";
-import { exportDoc, fs, session, windowIpc } from "../platform/ipc";
+import { drafts, exportDoc, fs, session, windowIpc } from "../platform/ipc";
 import { useWindowEvent } from "../utils/hooks/useWindowEvent";
 import {
   DROP_IMAGE_FILES_EVENT,
@@ -33,17 +33,14 @@ import { isWordDocument, wordDocumentTab } from "../document/word-import";
 import { showConfirm, showMessage } from "../ui/app-dialog";
 import { loadPlugins, revealInPluginTab } from "../plugins/manager";
 import type { DocumentPlace } from "../plugins/app-bridge";
-import type { Where } from "../plugins/app-bridge";
 import {
   customEditorFor,
   customEditorForContent,
 } from "../plugins/store/plugin-lookup";
 import { basename } from "../utils/path";
 import { useLatest } from "../utils/hooks/useLatest";
-import { openBeside } from "./split/split-layout";
 import type { Strings } from "../i18n/strings";
 import type { TabState } from "./tabs/useTabState";
-import { splitForDrop, type DropTarget } from "./split/split-drop";
 import { explainError } from "../utils/error-explain";
 
 /** How a document opens, beyond which file. */
@@ -54,14 +51,9 @@ export interface OpenOptions {
   restoreCaret?: boolean;
   /** As a document of ours even where a plugin opens that file type. */
   asDocument?: boolean;
-  /** A plugin opened it at a place: gone to once the tab shows. */
+  /** A plugin opened it at a place: gone to once the document shows. */
   place?: DocumentPlace;
-  /** In a tab of its own (the default), beside the tab in front, or in
-   *  its place. */
-  where?: Where;
-  /** Dropped over the documents: opens on that side. */
-  drop?: DropTarget;
-  /** A single click to look: in the preview tab (DocTab.preview). */
+  /** A single click to look: keep the document as a preview. */
   preview?: boolean;
 }
 
@@ -104,8 +96,8 @@ function pluginTab(
 }
 
 /**
- * Every way a file on disk becomes an open document in this window: a new
- * tab, or the tab it is in already.
+ * Every way a file on disk becomes the document in this window. There is
+ * one document slot: opening takes its place, never adds another.
  */
 export function useFileOpening(opts: {
   tabState: TabState;
@@ -188,22 +180,6 @@ export function useFileOpening(opts: {
   const activeIdRef = useLatest(activeTabId);
   const openPathInTab = useCallback(
     async (path: string, open: OpenOptions = {}) => {
-      // Beside the tab in front: once the tab is among the window's.
-      const from = activeIdRef.current;
-      const show = (id: string) => {
-        setActiveTabId(id);
-        const { drop } = open;
-        if (open.where === "beside")
-          requestAnimationFrame(() => openBeside(id, from));
-        else if (drop)
-          requestAnimationFrame(() =>
-            splitForDrop(
-              id,
-              drop,
-              tabsRef.current.map((tab) => tab.id),
-            ),
-          );
-      };
       const existing = tabsRef.current.find(
         (tab) =>
           tab.path === path ||
@@ -230,7 +206,6 @@ export function useFileOpening(opts: {
             { kind: "heading", anchor: open.anchor },
             true,
           );
-        show(existing.id);
         return;
       }
       const doc = await readDocument(path, open.asDocument, open.place);
@@ -245,12 +220,17 @@ export function useFileOpening(opts: {
       const jump =
         newTab.path && openingJump(open, path, newTab.diskMtime, restoreCarets);
       if (jump) setTabJump(newTab.id, jump);
-      setTabs((prev) => [...prev, newTab]);
-      show(newTab.id);
+      // The one slot is replaced: keep unsaved work as a draft first.
+      const front = liveTabs().find((tab) => tab.id === activeIdRef.current);
+      if (front && tabIsDirty(front))
+        await drafts.saveDraftSnapshot(front.id, front.path, front.content);
+      setTabs([newTab]);
+      setActiveTabId(newTab.id);
     },
     [
       tabsRef,
       activeIdRef,
+      liveTabs,
       setTabs,
       setActiveTabId,
       restoreCarets,
@@ -276,41 +256,13 @@ export function useFileOpening(opts: {
     [tabsRef, updateTab, restoreCarets, readDocument],
   );
 
-  // One rule in the window: a file open already comes to the front, an
-  // untouched draft in front gives way to it, a look (preview) takes the
-  // preview tab while nothing is written in it, anything else gets a tab of
-  // its own; nothing written is replaced. (The setting only says where files
-  // from outside go: startup-restore and the native side.)
+  // One document per window: File > Open takes the place of what is on
+  // screen. Unsaved work is kept as a draft by openPathInTab.
   const openFile = useCallback(
     async (path: string, open: OpenOptions = {}) => {
-      // Live: an edit still being debounced is no longer untouched.
-      const tabs = liveTabs();
-      const front = tabs.find((tab) => tab.id === activeTabId);
-      const alreadyOpen = tabs.some(
-        (tab) => tab.path === path || tab.importedFrom === path,
-      );
-      const spare =
-        open.preview &&
-        !alreadyOpen &&
-        tabs.find(
-          (tab) => tab.preview && tab.content === tab.savedContent && !tab.view,
-        );
-      if (spare) {
-        await replaceTabWithFile(spare.id, path, open);
-        setActiveTabId(spare.id);
-        return;
-      }
-      if (
-        front &&
-        tabIsUntouchedDraft(front) &&
-        !alreadyOpen &&
-        !open.where &&
-        !open.drop
-      )
-        await replaceTabWithFile(activeTabId, path, open);
-      else await openPathInTab(path, open);
+      await openPathInTab(path, open);
     },
-    [activeTabId, openPathInTab, replaceTabWithFile, liveTabs, setActiveTabId],
+    [openPathInTab],
   );
 
   // Project-bar entries and followed links always open in a new tab, never

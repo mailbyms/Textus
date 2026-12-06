@@ -7,11 +7,9 @@ use tauri::{Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 /// or document, so it must never be taken for an editor window.
 pub const CHAT_LABEL_PREFIX: &str = "chat-";
 
-/// Whether `label` names a window that hosts a document (not the drag pill
-/// and not a detached chat).
+/// Whether `label` names a window that hosts a document (not a detached chat).
 pub fn is_editor_window(label: &str) -> bool {
-    label != crate::tab_drag::DRAG_PILL_LABEL
-        && !label.starts_with(CHAT_LABEL_PREFIX)
+    !label.starts_with(CHAT_LABEL_PREFIX)
         && !label.starts_with(crate::commands::floating_window::FLOATING_LABEL_PREFIX)
         && !label.starts_with(crate::commands::export::PDF_EXPORT_LABEL_PREFIX)
         && label != crate::schedule::HOST_LABEL

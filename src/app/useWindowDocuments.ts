@@ -1,15 +1,13 @@
 import { useProjectTabs } from "./start-project";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
   registerNoteCompletion,
   setNoteCompletionRoot,
 } from "../sidebar/note-completion";
-import { useTabDragMerge } from "./tabs/useTabDragMerge";
 import { useAutosave } from "../document/autosave";
 import { useLastCarets } from "../document/last-carets";
 import { useActiveDocument } from "./useActiveDocument";
 import { useOpenFolder } from "./useOpenFolder";
-import { useSplitRestore } from "./split/split-restore";
 import { useSessionPaths, useWindowTitle } from "./useWindowSession";
 import { useFileOpening } from "./useFileOpening";
 import { useHelpTabs } from "./useHelpTabs";
@@ -18,7 +16,6 @@ import { useDraftTitles } from "../ai/doc-title";
 import { useZenMode } from "./useZenMode";
 import { useSourceModes } from "./useSourceModes";
 import { useTabRemoval } from "./close-flow";
-import { folderTabsToClose } from "./close-folder";
 import { usePracticeTab } from "./onboarding-wiring";
 import { usePluginWindow } from "../plugins/usePluginWindow";
 import type { WindowShell } from "./useWindowShell";
@@ -38,34 +35,15 @@ export function useWindowDocuments({
   settings: Settings;
   t: Strings;
 }) {
-  const { tabState, panels, tutorial, setPendingClose } = shell;
-  const { tabs, setTabs, activeTabId, setActiveTabId, tabsRef, liveTabs } =
-    tabState;
-  const { setPanelOpen, setPanelMode } = panels;
+  const { tabState, tutorial, setPendingClose } = shell;
+  const { tabs, setTabs, activeTabId } = tabState;
   const active = useActiveDocument(tabs, activeTabId, t);
   const { activeTab, documentsFolder, activeTitle } = active;
-  const showFiles = useCallback(() => {
-    setPanelOpen(true);
-    setPanelMode("tree");
-  }, [setPanelOpen, setPanelMode]);
   const openFolder = useOpenFolder({
     activePath: activeTab.path,
     fallback: documentsFolder,
-    onOpened: showFiles,
     folderTooBroad: t.folderTooBroad,
   });
-  // The search shortcut's request, cleared by the box once it shows.
-  const [searchFocusRequest, setSearchFocusRequest] = useState(false);
-  const clearSearchFocusRequest = useCallback(
-    () => setSearchFocusRequest(false),
-    [],
-  );
-  const hasTree = openFolder.treeRoot !== null;
-  const searchFiles = useCallback(() => {
-    showFiles();
-    // No tree yet: a request left standing would take the keyboard later.
-    if (hasTree) setSearchFocusRequest(true);
-  }, [showFiles, hasTree]);
   useWindowTitle(activeTitle);
   useSessionPaths(tabs);
   useProjectTabs(
@@ -73,7 +51,6 @@ export function useWindowDocuments({
     tabs.map((tab) => tab.path),
     activeTab.path,
   );
-  useSplitRestore(tabs, setActiveTabId);
 
   const dialogFilters = useMemo(
     () => ({
@@ -91,7 +68,7 @@ export function useWindowDocuments({
     onWordDocumentOpened: shell.wordImported.opened,
   });
   useLastCarets(tabs, activeTabId, settings.restoreSessionOnStartup);
-  const folderRoot = openFolder.folder ?? openFolder.treeRoot;
+  const folderRoot = openFolder.folderRoot;
   // `[[` lists the folder's notes while no plugin completes it.
   useEffect(() => {
     setNoteCompletionRoot(folderRoot);
@@ -179,39 +156,9 @@ export function useWindowDocuments({
     t,
   });
 
-  // Close Project also closes the project's saved documents; with none left,
-  // the start page.
-  const { folder, closeFolder: forgetFolder } = openFolder;
-  const { addStartTab } = tabState;
-  const closeFolder = useCallback(() => {
-    forgetFolder();
-    if (!folder) return;
-    const { close, blank } = folderTabsToClose(liveTabs(), folder);
-    if (blank) addStartTab();
-    for (const id of close) removeTab(id);
-  }, [folder, forgetFolder, liveTabs, addStartTab, removeTab]);
-
-  // Tabs moving between windows, in both directions.
-  const { dragHoverPreview, handleTabDetach, moveTabToNewWindow } =
-    useTabDragMerge({
-      tabsRef,
-      liveTabs,
-      t,
-      removeTab,
-      setTabs,
-      setActiveTabId,
-    });
-
-  // The bar shows only with several tabs, or when an incoming tab's preview
-  // needs somewhere to land.
-  const showTabBar = tabs.length > 1 || dragHoverPreview !== null;
-
   return {
     ...active,
-    openFolder: { ...openFolder, closeFolder },
-    searchFocusRequest,
-    clearSearchFocusRequest,
-    searchFiles,
+    openFolder,
     ...opening,
     openHelpTab,
     claimPracticeTab,
@@ -223,10 +170,6 @@ export function useWindowDocuments({
     ...modes,
     removeTab,
     requestCloseTab,
-    dragHoverPreview,
-    handleTabDetach,
-    moveTabToNewWindow,
-    showTabBar,
   };
 }
 

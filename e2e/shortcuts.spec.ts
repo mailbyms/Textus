@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { emit, openApp, pasteMarkdown, keyLabel, MAC } from "./helpers";
 
 // Settings › Shortcuts lists the fixed shortcuts under the configurable
-// ones, and the new actions work: Ctrl+Tab between tabs, and the heading
-// levels on Ctrl+1..6. Chromium on Linux: Mod is Ctrl.
+// ones, and the new actions work: the heading levels on Ctrl+1..6.
+// Chromium on Linux: Mod is Ctrl.
 
 test("Settings › Shortcuts lists the fixed shortcuts, read-only, by menu", async ({
   page,
@@ -29,12 +29,14 @@ test("Settings › Shortcuts lists the fixed shortcuts, read-only, by menu", asy
       has: page.getByText(label, { exact: true }),
     });
   await expect(row("Save").locator("kbd")).toHaveText(keyLabel("mod+s"));
-  // Ctrl+N is a new document (a tab), as in Typora and VS Code.
-  await expect(row("New Tab").locator("kbd")).toHaveText(keyLabel("mod+n"));
+  // Ctrl+N is a new document, as in Typora and VS Code.
+  await expect(row("New Document").locator("kbd")).toHaveText(
+    keyLabel("mod+n"),
+  );
   await expect(row("New Window").locator("kbd")).toHaveText(
     keyLabel("mod+shift+n"),
   );
-  await expect(row("Reopen Closed Tab").locator("kbd")).toHaveText(
+  await expect(row("Reopen Closed Document").locator("kbd")).toHaveText(
     keyLabel("mod+shift+t"),
   );
   await expect(row("Zoom In").locator("kbd")).toHaveText(keyLabel("mod+="));
@@ -50,33 +52,8 @@ test("Settings › Shortcuts lists the fixed shortcuts, read-only, by menu", asy
 
   // The new configurable actions sit above it.
   await expect(
-    panel.getByRole("button", { name: `Next tab: ${keyLabel("ctrl+tab")}` }),
-  ).toBeVisible();
-  await expect(
     panel.getByRole("button", { name: `Heading 1: ${keyLabel("mod+1")}` }),
   ).toBeVisible();
-});
-
-test("Ctrl+Tab and Ctrl+Shift+Tab step through the tabs, wrapping round", async ({
-  page,
-}) => {
-  await openApp(page, { settings: { language: "en" } });
-  await emit(page, "menu-open-help", "markdown");
-  await emit(page, "menu-open-help", "agent");
-  const pills = page.locator(".tab-pill");
-  await expect(pills).toHaveCount(3);
-  const active = page.locator(".tab-pill-active .tab-pill-title");
-  const titles = await page.locator(".tab-pill-title").allTextContents();
-  await expect(active).toHaveText(titles[2]);
-
-  await page.locator('[data-active-tab="true"] .ProseMirror').click();
-  await page.keyboard.press("Control+Tab");
-  await expect(active).toHaveText(titles[0]);
-  await page.keyboard.press("Control+Tab");
-  await expect(active).toHaveText(titles[1]);
-  await page.keyboard.press("Control+Shift+Tab");
-  await page.keyboard.press("Control+Shift+Tab");
-  await expect(active).toHaveText(titles[2]);
 });
 
 const editor = (page: Page) =>

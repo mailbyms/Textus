@@ -224,16 +224,6 @@ pub(crate) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         #[cfg(desktop)]
         menu::set_menu_accelerators,
         #[cfg(desktop)]
-        tab_drag::take_detached_tab,
-        #[cfg(desktop)]
-        tab_drag::move_tab_to_new_window,
-        #[cfg(desktop)]
-        tab_drag::list_window_bounds,
-        #[cfg(desktop)]
-        tab_drag::start_window_drag_tracking,
-        #[cfg(desktop)]
-        tab_drag::start_floating_tab_drag,
-        #[cfg(desktop)]
         commands::floating_window::floating_desktop_supported,
         #[cfg(desktop)]
         commands::floating_window::open_floating_window,

@@ -103,7 +103,6 @@ mod tests {
     fn the_hidden_windows_are_not_the_users() {
         assert!(is_user_window("main"));
         assert!(is_user_window("window-3"));
-        assert!(!is_user_window(crate::tab_drag::DRAG_PILL_LABEL));
         assert!(!is_user_window("pdf-export-4"));
         assert!(!is_user_window(crate::schedule::HOST_LABEL));
     }

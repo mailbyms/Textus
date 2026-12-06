@@ -138,9 +138,8 @@ with nothing open (Activity Monitor's Memory and CPU columns, or
 `Get-Process textus, msedgewebview2 | Select WS, CPU` in PowerShell before
 and after) and compare with the table above.
 
-While windows are open, what isn't in use is given back too: a document's
-editor out of sight for 10 minutes is let go
-([documents.md](documents.md#tabs-out-of-sight)), a window hidden or out of
-focus for 10 minutes releases its caches (`src/utils/memory-idle.ts`), and
+While windows are open, what isn't in use is given back too: a window
+hidden or out of focus for 10 minutes releases its caches
+(`src/utils/memory-idle.ts`), and
 on Windows a minimized window's WebView2 is asked to use less memory
 (`src-tauri/src/webview_memory.rs`).

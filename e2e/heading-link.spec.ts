@@ -67,39 +67,18 @@ test("a link into another file's heading opens the file there", async ({
   page,
 }) => {
   await follow(page, "Part two");
-  await expect(page.locator(".tab-pill-active .tab-pill-title")).toHaveText(
-    /ch1/,
-  );
+  await expect(page.locator(".window-bar-title-text")).toHaveText(/ch1/);
   await expect.poll(() => headingOnScreen(page, "Part two")).toBe(true);
   expect(
     await page.locator(scroller).evaluate((el) => el.scrollTop),
   ).toBeGreaterThan(0);
 });
 
-test("a link into a file already open switches to its tab and scrolls, Chinese heading too", async ({
-  page,
-}) => {
-  await follow(page, "Part two");
-  await expect.poll(() => headingOnScreen(page, "Part two")).toBe(true);
-  await page.locator(".tab-pill", { hasText: "index" }).click();
-  await expect(page.locator(`${editor} a`)).toHaveCount(3);
-  const editors = await page.locator(".ProseMirror").count();
-  await follow(page, "The end");
-  await expect(page.locator(".tab-pill-active .tab-pill-title")).toHaveText(
-    /ch1/,
-  );
-  await expect.poll(() => headingOnScreen(page, "第二章")).toBe(true);
-  // The same tab, not a second copy of the file.
-  await expect(page.locator(".ProseMirror")).toHaveCount(editors);
-});
-
 test("a heading the file doesn't have opens it at its top", async ({
   page,
 }) => {
   await follow(page, "Nowhere");
-  await expect(page.locator(".tab-pill-active .tab-pill-title")).toHaveText(
-    /ch1/,
-  );
+  await expect(page.locator(".window-bar-title-text")).toHaveText(/ch1/);
   await expect(page.locator(`${editor} h1`)).toContainText("Chapter one");
   await settled(page);
   expect(await page.locator(scroller).evaluate((el) => el.scrollTop)).toBe(0);
@@ -111,7 +90,7 @@ test("Back returns to the tab a link left, and Forward goes on again", async ({
   const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
   const back = mac ? "Control+Minus" : "Alt+ArrowLeft";
   const forward = mac ? "Control+Shift+Minus" : "Alt+ArrowRight";
-  const activeTitle = page.locator(".tab-pill-active .tab-pill-title");
+  const activeTitle = page.locator(".window-bar-title-text");
   await follow(page, "Part two");
   await expect.poll(() => headingOnScreen(page, "Part two")).toBe(true);
   const down = await page.locator(scroller).evaluate((el) => el.scrollTop);

@@ -24,7 +24,7 @@ test("tabs past the sidebar's width go under More, the one shown keeps its butto
   await page.evaluate(() => {
     const { sidebarTabs } = (window as unknown as { __textusPlugins: Api })
       .__textusPlugins;
-    for (const n of [1, 2, 3, 4, 5, 6])
+    for (const n of [1, 2, 3, 4, 5, 6, 7])
       sidebarTabs.register({
         id: `example-${n}`,
         label: () => `Example ${n}`,

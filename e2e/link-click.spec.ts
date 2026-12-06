@@ -25,14 +25,12 @@ test.beforeEach(async ({ page }) => {
 test("Ctrl/Cmd+click on a relative Markdown link opens that file in a tab", async ({
   page,
 }) => {
-  const before = await page.locator(".ProseMirror").count();
   await page
     .locator(`${editor} a`, { hasText: "Chapter one" })
     .click({ modifiers: ["ControlOrMeta"] });
-  await expect(page.locator(".ProseMirror")).toHaveCount(before + 1);
-  await expect(page.locator(".tab-pill-active .tab-pill-title")).toHaveText(
-    /ch1/,
-  );
+  // One document to a window: the file takes the place of the one on screen.
+  await expect(page.locator(".ProseMirror")).toHaveCount(1);
+  await expect(page.locator(".window-bar-title-text")).toHaveText(/ch1/);
   expect(page.url()).not.toContain("ch1.md");
 });
 

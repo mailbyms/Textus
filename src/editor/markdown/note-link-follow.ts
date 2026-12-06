@@ -62,9 +62,13 @@ export async function followNoteLink(
   );
   if (!target) return;
   if (!isNoteFile(target.path)) {
-    if (target.exists) open({ path: target.path, linked: true });
+    if (target.exists) {
+      noteJump();
+      open({ path: target.path, linked: true });
+    }
     return;
   }
   if (!target.exists && !(link.wiki && (await createNote(target.path)))) return;
+  noteJump();
   open({ path: target.path, anchor });
 }

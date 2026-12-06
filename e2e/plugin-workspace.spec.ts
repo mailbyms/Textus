@@ -141,7 +141,9 @@ test("a plugin listening from the start hears of a folder opened later", async (
   await openApp(page, { settings: { language: "en" } });
   await expect(status(page)).toHaveText("listening");
   await emit(page, "menu-open-folder");
-  await expect(page.getByRole("tree", { name: "Files" })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("textus-open-folder")))
+    .toBe(JSON.stringify("/work/notes"));
   // Coming back to the window looks the folder over: first as it is, then
   // after a note gained a tag.
   const lookAgain = () =>

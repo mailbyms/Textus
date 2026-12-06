@@ -40,12 +40,8 @@
   flex: 1;
   min-height: 0;
   min-width: 0;
-  /* Clear of the floating window bar, as the editor's page is, unless the tab
-     bar is there to do it. */
+  /* Clear of the floating window bar, as the editor's page is. */
   padding-top: var(--window-bar-height);
-}
-.tab-bar ~ * .plugin-tab-pane {
-  padding-top: 0;
 }
 .plugin-webview-tab {
   height: 100%;
@@ -415,9 +411,6 @@ button.plugin-card-open:hover .plugin-card-name {
   min-height: 0;
   min-width: 0;
   padding-top: var(--window-bar-height);
-}
-.tab-bar ~ * .web-page-pane {
-  padding-top: 0;
 }
 /* The address bar: slim, quiet until used, folded to a handle. */
 .web-page-bar {

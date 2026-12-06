@@ -24,8 +24,6 @@ mod net;
 mod plugins;
 mod schedule;
 mod settings;
-#[cfg(desktop)]
-mod tab_drag;
 mod walk;
 #[cfg(windows)]
 mod webview_memory;
@@ -44,8 +42,6 @@ use std::collections::HashMap;
 #[cfg(desktop)]
 use std::sync::atomic::AtomicU32;
 #[cfg(desktop)]
-use tab_drag::{DragTrackers, PendingDetachedTabs};
-#[cfg(desktop)]
 use tauri::{EventTarget, WebviewUrl, WebviewWindowBuilder};
 
 mod launch;
@@ -58,8 +54,6 @@ mod invoke_handler;
 #[cfg(desktop)]
 fn desktop_builder(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
     builder
-        .manage(PendingDetachedTabs(Mutex::new(HashMap::new())))
-        .manage(DragTrackers::default())
         .manage(SessionTabsState(Mutex::new(HashMap::new())))
         .manage(PendingChatHandoffs(Mutex::new(HashMap::new())))
         .manage(OpenChatWindows(Mutex::new(Vec::new())))

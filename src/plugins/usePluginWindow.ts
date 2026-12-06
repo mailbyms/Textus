@@ -18,7 +18,6 @@ import {
   type PluginTabInfo,
   type PluginTabView,
 } from "./app-bridge";
-import type { Where } from "./app-bridge";
 import {
   askPlugin,
   configurePlugins,
@@ -31,15 +30,10 @@ import {
 import { setPluginProject } from "./plugin-setting-values";
 import { watchTheme, windowIsDark } from "./views/theme-vars";
 import { usePluginMenuSync } from "./contributions/usePluginMenu";
-import { openBeside } from "../app/split/split-layout";
 import { takePluginUris } from "./plugin-uri";
 import { migrateOfficialPlugins } from "./store/migrate-official";
 import { listenToThisWindow, unlistenAll } from "../platform/events";
-import {
-  INSERT_BLOCK_EVENT,
-  SHOW_FOLDER_EVENT,
-  INSERT_BLOCK_KINDS,
-} from "../utils/events";
+import { INSERT_BLOCK_EVENT, INSERT_BLOCK_KINDS } from "../utils/events";
 import { useSettings } from "../prefs/SettingsContext";
 import { setWindowFolderSource } from "../platform/window-folder";
 
@@ -102,24 +96,12 @@ export function usePluginWindow({
   }, [tRef, languageRef, settingsRef]);
 
   useEffect(() => {
-    const addTab = (tab: Partial<DocTab>, where: Where = "tab") => {
+    // One document per window: a plugin's tab takes the place of the one
+    // on screen, wherever it asked for it to go.
+    const addTab = (tab: Partial<DocTab>) => {
       const made: DocTab = { ...makeBlankTab(), ...tab };
-      placeTab(made, where);
-    };
-    // A new tab where a plugin asked: after the others, beside the front one,
-    // or in its place.
-    const placeTab = (made: DocTab, where: Where) => {
-      const from = activeIdRef.current;
-      setTabs((prev) => {
-        if (where !== "current") return [...prev, made];
-        const at = prev.findIndex((tab) => tab.id === activeIdRef.current);
-        return at < 0
-          ? [...prev, made]
-          : prev.map((tab, i) => (i === at ? made : tab));
-      });
+      setTabs([made]);
       setActiveTabId(made.id);
-      if (where === "beside")
-        requestAnimationFrame(() => openBeside(made.id, from));
     };
     const info = (tab: DocTab): PluginTabInfo => ({
       id: tab.id,
@@ -143,8 +125,8 @@ export function usePluginWindow({
           ...(where ? { where } : {}),
           ...(preview ? { preview } : {}),
         }),
-      openUntitled: (content, title, where) =>
-        addTab({ content, savedContent: "", draftTitle: title }, where),
+      openUntitled: (content, title) =>
+        addTab({ content, savedContent: "", draftTitle: title }),
       openGuide: (content, title) => {
         const open = tabsRef.current.find(
           (tab) => !tab.path && tab.content === content,
@@ -152,7 +134,7 @@ export function usePluginWindow({
         if (open) setActiveTabId(open.id);
         else addTab({ content, savedContent: content, draftTitle: title });
       },
-      openPluginTab: (view: PluginTabView, where?: Where) => {
+      openPluginTab: (view: PluginTabView) => {
         // A view already open in a tab comes to the front.
         const open = tabsRef.current.find(
           (tab) =>
@@ -160,11 +142,8 @@ export function usePluginWindow({
             tab.view.view === view.view &&
             tab.view.resource === view.resource,
         );
-        if (open) {
-          const from = activeIdRef.current;
-          setActiveTabId(open.id);
-          if (where === "beside") openBeside(open.id, from);
-        } else addTab({ view }, where);
+        if (open) setActiveTabId(open.id);
+        else addTab({ view });
       },
       tabs: () => tabsRef.current.map(info),
       activeTab: () => {
@@ -227,17 +206,14 @@ export function usePluginWindow({
           );
       },
     });
-    // A folder inside the open one shown in the sidebar (an import's).
+    // Once the sidebar's folder tree, gone with the tabs: kept registered, so
+    // a plugin that asks an older Textus to show a folder (an import's) still
+    // finds the command and is told nothing went wrong.
     const showFolder = registerCommand({
       id: "textus.showFolder",
       title: (t) => t.menuOpenFolder,
       palette: false,
-      run: (path) => {
-        if (typeof path === "string")
-          window.dispatchEvent(
-            new CustomEvent(SHOW_FOLDER_EVENT, { detail: path }),
-          );
-      },
+      run: () => {},
     });
     return () => {
       save();

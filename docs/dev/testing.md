@@ -200,7 +200,7 @@ point it at, the oldest WebView2 Textus supports
 ([webview-support.md](webview-support.md#testing)); CI doesn't run it.
 
 `npm run bench:motion` is a measurement, not a test: it plays every
-animated surface (the side panels and their resize, Settings, tabs, menus,
+animated surface (the side panels and their resize, Settings, menus,
 the revision stream and its margin cards, a diagram building up, scrolling)
 with the animations on, in Chromium slowed four times - about the speed of
 WebKitGTK on a laptop - and prints each one's dropped frames, long tasks,
@@ -298,9 +298,9 @@ front, links, tags, tasks and drawn blocks among its paragraphs. For no
 plugin, each official plugin from the textus-plugins checkout alone, and
 all of them, it opens every sidebar tab a plugin adds and measures opening,
 long tasks while nothing is typed, typing in the middle (p50/p95 and long
-tasks) and switching to a small note, with the errors logged. Plugins'
-frames are kept in the page's process, as in WebKit. Results land in
-`test-results/perf/`; `PERF_NOTES` sets the folder's size.
+tasks) and a small note opened in place of the big one, with the errors
+logged. Plugins' frames are kept in the page's process, as in WebKit.
+Results land in `test-results/perf/`; `PERF_NOTES` sets the folder's size.
 
 ## Flaky tests
 

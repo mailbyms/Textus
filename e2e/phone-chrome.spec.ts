@@ -94,43 +94,6 @@ test("find and replace spans the screen under the title row", async ({
   expect(hit).toBe("Documents");
 });
 
-test("tabs have a close button a finger can hit; closing an edited tab asks with an action sheet", async ({
-  page,
-}) => {
-  await openPhone(page);
-  await menuItem(page, "New File");
-  const closes = page.locator(".tab-pill-close");
-  await expect(closes).toHaveCount(2);
-  for (const box of [
-    await closes.nth(0).boundingBox(),
-    await closes.nth(1).boundingBox(),
-  ]) {
-    expect(box!.width).toBeGreaterThanOrEqual(44);
-    expect(box!.height).toBeGreaterThanOrEqual(44);
-  }
-  const pill = (await page.locator(".tab-pill").first().boundingBox())!;
-  expect(pill.height).toBeGreaterThanOrEqual(36);
-
-  // Edited, it asks before it closes.
-  await page.locator('[data-active-tab="true"] .milkdown p').first().click();
-  await page.keyboard.type("draft");
-  await page.locator(".tab-pill-active .tab-pill-close").tap();
-
-  const sheet = page.getByRole("menu", {
-    name: "This document has unsaved changes.",
-  });
-  await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole("menuitem")).toHaveText(["Save", "Don't Save"]);
-  // Cancel keeps the tab; Don't Save closes it.
-  await sheet.getByRole("button", { name: "Cancel" }).tap();
-  await expect(sheet).toHaveCount(0);
-  await expect(page.locator(".tab-pill")).toHaveCount(2);
-
-  await page.locator(".tab-pill-active .tab-pill-close").tap();
-  await sheet.getByRole("menuitem", { name: "Don't Save" }).tap();
-  await expect(page.locator(".tab-pill")).toHaveCount(0);
-});
-
 test("a full-screen page covers the find bar but not its own alerts", async ({
   page,
 }) => {

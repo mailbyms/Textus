@@ -41,9 +41,6 @@ function actionLabels(t: Strings): Record<ShortcutAction, string> {
     commandPalette: t.shortcutCommandPalette,
     toggleSourceMode: t.menuViewSource,
     toggleTypewriterMode: t.menuViewTypewriter,
-    searchFiles: t.shortcutSearchFiles,
-    nextTab: t.shortcutNextTab,
-    previousTab: t.shortcutPreviousTab,
     ...headingLabels(t),
   };
 }

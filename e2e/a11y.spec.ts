@@ -105,7 +105,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("the editor, its tabs and its menus", async ({ page }) => {
       await open(page, colorScheme);
       await pasteMarkdown(page, SAMPLE_DOC);
-      // A second tab, as the AI panel's project bar opens one.
+      // A file from outside, as the AI panel's project bar opens one.
       await page.evaluate(() =>
         window.dispatchEvent(
           new CustomEvent("textus:open-file-in-tab", {
@@ -113,7 +113,6 @@ for (const colorScheme of ["light", "dark"] as const) {
           }),
         ),
       );
-      await expect(page.locator(".tab-pill")).toHaveCount(2);
       await scan(page, `editor ${colorScheme}`);
 
       await page.locator(".window-menu-button").click();
@@ -126,27 +125,13 @@ for (const colorScheme of ["light", "dark"] as const) {
       await scan(page, `context menu ${colorScheme}`);
     });
 
-    test("the sidebar: files, outline and search", async ({ page }) => {
+    test("the sidebar and its outline", async ({ page }) => {
       await open(page, colorScheme);
-      await page.evaluate(() => {
-        (window as unknown as { __devPickFolder: string }).__devPickFolder =
-          "/work/notes";
-      });
-      await emit(page, "menu-open-folder");
-      await page.locator(".sidebar .tree-row", { hasText: "a.md" }).click();
-      await expect(page.locator(`${editor} h1`)).toContainText("Alpha");
-      await scan(page, `sidebar files ${colorScheme}`);
-
+      await pasteMarkdown(page, SAMPLE_DOC);
+      await emit(page, "menu-toggle-sidebar");
       await page.getByRole("button", { name: "Outline" }).click();
-      await expect(page.locator(".outline-row")).toHaveCount(2);
+      await expect(page.locator(".outline-row").first()).toBeVisible();
       await scan(page, `sidebar outline ${colorScheme}`);
-
-      await page.getByRole("button", { name: "Files" }).click();
-      await page
-        .getByRole("combobox", { name: "Search file names" })
-        .fill("ch");
-      await expect(page.getByRole("option")).toHaveCount(1);
-      await scan(page, `sidebar search ${colorScheme}`);
     });
 
     test("the AI panel: chat and memory", async ({ page }) => {

@@ -64,12 +64,8 @@ const TOGGLE_ZEN_MODE_ID: &str = "toggle-zen-mode";
 const TOGGLE_READ_ONLY_ID: &str = "toggle-read-only";
 /// View > Mode > Default: the rendered editor, the document writable.
 const VIEW_MODE_DEFAULT_ID: &str = "view-mode-default";
-/// Two documents at once, side by side or one above the other.
-const SPLIT_RIGHT_ID: &str = "split-right";
 /// Everything the menus do, found by typing.
 const COMMAND_PALETTE_ID: &str = "command-palette";
-const SPLIT_DOWN_ID: &str = "split-down";
-const CLOSE_SPLIT_ID: &str = "close-split";
 const ZOOM_IN_ID: &str = "zoom-in";
 const ZOOM_OUT_ID: &str = "zoom-out";
 const ZOOM_RESET_ID: &str = "zoom-reset";
@@ -394,12 +390,6 @@ fn dispatch(app_handle: &tauri::AppHandle, id: &str) {
         emit_to_focused(app_handle, "menu-view-mode-default");
     } else if id == COMMAND_PALETTE_ID {
         emit_to_focused(app_handle, "menu-command-palette");
-    } else if id == SPLIT_RIGHT_ID {
-        emit_to_focused(app_handle, "menu-split-right");
-    } else if id == SPLIT_DOWN_ID {
-        emit_to_focused(app_handle, "menu-split-down");
-    } else if id == CLOSE_SPLIT_ID {
-        emit_to_focused(app_handle, "menu-close-split");
     } else if id == COPY_AS_PLAIN_TEXT_ID {
         emit_to_focused(app_handle, "menu-copy-as-plain-text");
     } else if id == PASTE_AS_PLAIN_TEXT_ID {

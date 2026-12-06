@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { openApp, settled, END } from "./helpers";
+import { openApp, END } from "./helpers";
 
 // Editing across a large document, where off-screen formulas draw as they
 // come near: select and copy all, find at its end, an outline jump that
-// stays, typing and Enter mid-way, and a tab switched away and back.
+// stays, typing and Enter mid-way, and a note dropped in taking its place.
 
 const editor = '[data-active-tab="true"] .ProseMirror';
 const scroller = '[data-active-tab="true"] > .editor-scroll';
@@ -23,7 +23,7 @@ const DOC = [
 
 test.beforeEach(async ({ page }) => {
   test.setTimeout(90_000);
-  await openApp(page, { settings: { language: "en", newDocumentMode: "tab" } });
+  await openApp(page, { settings: { language: "en" } });
   await page.evaluate((markdown) => {
     const w = window as unknown as Record<string, unknown> & {
       __devEmitTauriEvent: (name: string, payload: unknown) => void;
@@ -77,17 +77,9 @@ test("typing and Enter in the middle work as anywhere", async ({ page }) => {
   ).toBeInViewport();
 });
 
-test("a tab back in front shows the same place, at the same heights", async ({
+test("a note dropped in takes the big document's place, with no tab behind it", async ({
   page,
 }) => {
-  const p = page.locator(`${editor} p`, { hasText: "Paragraph 900 keeps" });
-  await p.evaluate((el) => el.scrollIntoView({ block: "start" }));
-  await settled(page);
-  // From the top of the scroller: the tab bar comes with the second tab.
-  const fromTop = (el: Element) =>
-    el.getBoundingClientRect().top -
-    el.closest(".editor-scroll")!.getBoundingClientRect().top;
-  const before = await p.evaluate(fromTop);
   await page.evaluate(() => {
     const w = window as unknown as Record<string, unknown> & {
       __devEmitTauriEvent: (name: string, payload: unknown) => void;
@@ -99,10 +91,7 @@ test("a tab back in front shows the same place, at the same heights", async ({
     });
   });
   await expect(page.locator(editor)).toContainText("A note.");
-  // The tab before it: the large document's.
-  await page.keyboard.press("Control+Shift+Tab");
-  await expect(page.locator(editor)).toContainText("zebracorn");
-  await settled(page);
-  const after = await p.evaluate(fromTop);
-  expect(Math.abs(after - before)).toBeLessThan(2);
+  // One window, one document: the large one is gone, not waiting behind.
+  await expect(page.locator("[data-active-tab]")).toHaveCount(1);
+  await expect(page.locator(editor)).not.toContainText("zebracorn");
 });

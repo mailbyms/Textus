@@ -5,11 +5,9 @@ import { ResizeHandle } from "../ui/ResizeHandle";
 import type { Strings } from "../i18n/strings";
 import type { PanelMode } from "./useSidePanels";
 import type { useSidebarWidth } from "./sidebar-width";
-import type { OpenFolder } from "./useOpenFolder";
 import { SidebarTabBar } from "./SidebarTabBar";
 import { moveSidebarTab, sidebarTab, sidebarTabs } from "./sidebar-tabs";
 import { ViewTitleActions } from "../plugins/views/plugin-views";
-import type { FileOpenHow } from "../sidebar/tree-shared";
 
 /** The left sidebar and its tabs, plus the scrim behind its drawer on iPhone. */
 export function Sidebar({
@@ -19,16 +17,9 @@ export function Sidebar({
   mode,
   onModeChange,
   width,
-  openFolder,
-  activePath,
   activeContent,
   activeTabId,
   onToggle,
-  onClose,
-  onOpenFile,
-  onEntryMoved,
-  searchFocusRequest,
-  onSearchFocusHandled,
   t,
 }: {
   open: boolean;
@@ -37,22 +28,12 @@ export function Sidebar({
   mode: PanelMode;
   onModeChange: (mode: PanelMode) => void;
   width: ReturnType<typeof useSidebarWidth>;
-  openFolder: OpenFolder;
-  activePath: string | null;
   activeContent: string;
   activeTabId: string;
   onToggle: () => void;
-  onClose: () => void;
-  /** `beside`: in a split beside the document in front. */
-  onOpenFile: (path: string, how?: FileOpenHow) => void;
-  /** A file or folder was dragged into another folder in the tree. */
-  onEntryMoved: (from: string, to: string) => void;
-  /** The search shortcut asked for the Files tab's search box. */
-  searchFocusRequest: boolean;
-  onSearchFocusHandled: () => void;
   t: Strings;
 }) {
-  // The tab chosen, or Files for one no longer there.
+  // The tab chosen, or Outline for one no longer there.
   const shown = sidebarTab(mode);
   // A tab dragged: drawn again in its new order.
   const [, moved] = useReducer((n: number) => n + 1, 0);
@@ -89,15 +70,8 @@ export function Sidebar({
               <ViewTitleActions view={shown.id} />
               <shown.Panel
                 t={t}
-                openFolder={openFolder}
-                activePath={activePath}
                 activeContent={activeContent}
                 activeTabId={activeTabId}
-                onOpenFile={onOpenFile}
-                onClose={onClose}
-                onEntryMoved={onEntryMoved}
-                searchFocusRequest={searchFocusRequest}
-                onSearchFocusHandled={onSearchFocusHandled}
               />
             </div>
             {/* An iPad's sidebar keeps the width the layout gives it. */}

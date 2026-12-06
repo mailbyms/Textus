@@ -23,7 +23,6 @@ fn editor_windows_are_those_holding_a_document() {
 fn chat_and_pill_windows_are_not_editors() {
     assert!(!is_editor_window("chat-1"));
     assert!(!is_editor_window("chat-99"));
-    assert!(!is_editor_window(crate::tab_drag::DRAG_PILL_LABEL));
 }
 
 #[test]

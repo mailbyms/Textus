@@ -104,7 +104,7 @@ test("an outline jump lands the heading below the window bar", async ({
     longDoc([{ at: 60, text: "## The `far` heading" }]),
   );
   await emit(page, "menu-toggle-sidebar");
-  await page.locator(".sidebar-tab").nth(1).click();
+  await page.locator(".sidebar-tab").first().click();
   // Inline code shows as its text, not with backticks.
   const row = page.locator(".outline-row .tree-label", {
     hasText: "The far heading",
@@ -304,7 +304,7 @@ test("the outline marks the section being read", async ({ page }) => {
     ]),
   );
   await emit(page, "menu-toggle-sidebar");
-  await page.locator(".sidebar-tab").nth(1).click();
+  await page.locator(".sidebar-tab").first().click();
   await page
     .locator(".outline-row .tree-label", { hasText: "Late section" })
     .click();
@@ -1207,7 +1207,7 @@ test("the outline folds and unfolds every heading from its menu, or with Option-
     "# One\n\n## One a\n\n### One a i\n\n# Two\n\n## Two a",
   );
   await emit(page, "menu-toggle-sidebar");
-  await page.locator(".sidebar-tab").nth(1).click();
+  await page.locator(".sidebar-tab").first().click();
   const rows = page.locator(".outline-row .tree-label");
   await expect(rows).toHaveCount(5);
   const outline = page.getByRole("tree", { name: "Outline" });
@@ -1226,19 +1226,13 @@ test("the outline folds and unfolds every heading from its menu, or with Option-
   await expect(rows).toHaveText(["One", "Two"]);
 });
 
-test("one view for every document: switching it switches every tab, and new ones open in it", async ({
+test("one view for the window's document, and every file opened after it", async ({
   page,
 }) => {
   await openApp(page, { settings: { language: "en" } });
   await pasteMarkdown(page, "# One");
-  await emit(page, "menu-new-file");
-  await expect(page.locator(".tab-pill")).toHaveCount(2);
-  await pasteMarkdown(page, "# Two");
   const active = '[data-active-tab="true"]';
   await emit(page, "menu-toggle-split-view");
-  await expect(page.locator(`${active} .split-preview h1`)).toHaveText("Two");
-  // The tab behind switched with it.
-  await page.locator(".tab-pill").first().click();
   await expect(page.locator(`${active} .split-preview h1`)).toHaveText("One");
   // A file opened comes up in it too.
   await page.evaluate(() =>
@@ -1249,7 +1243,7 @@ test("one view for every document: switching it switches every tab, and new ones
     position: { x: 0, y: 0 },
   });
   await expect(page.locator(`${active} .split-preview h1`)).toHaveText("Three");
-  // Back to the rich editor, from Settings: every tab follows.
+  // Back to the rich editor, from Settings.
   await emit(page, "menu-open-settings");
   const settings = page.getByRole("dialog", { name: "Settings" });
   await settings.getByRole("button", { name: "Editor & Appearance" }).click();
@@ -1259,11 +1253,8 @@ test("one view for every document: switching it switches every tab, and new ones
   await page.getByRole("option", { name: "Rich text" }).click();
   await settings.getByRole("button", { name: "Close" }).click();
   await expect(settings).toHaveCount(0);
-  for (const i of [0, 1, 2]) {
-    await page.locator(".tab-pill").nth(i).click();
-    await expect(page.locator(`${active} .ProseMirror`)).toBeVisible();
-    await expect(page.locator(`${active} .split-source`)).toHaveCount(0);
-  }
+  await expect(page.locator(`${active} .ProseMirror`)).toBeVisible();
+  await expect(page.locator(`${active} .split-source`)).toHaveCount(0);
 });
 
 test("a click in the page's margin beside the text closes the formula being edited", async ({

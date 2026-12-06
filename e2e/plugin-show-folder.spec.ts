@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 import { emit, openApp } from "./helpers";
 
 /**
- * textus.showFolder: a plugin shows a folder inside the open one in the
- * sidebar, as a double click on it does (Notion Import, into what it made).
+ * textus.showFolder: once the sidebar's folder tree, gone with the tabs. A
+ * plugin that asks for it - an import pointing at what it made - still finds
+ * the command, and nothing happens.
  */
 
 const HOST = `
@@ -37,7 +38,7 @@ const MANIFEST = {
   },
 };
 
-test("a plugin shows a folder inside the open one in the sidebar, and nothing outside it", async ({
+test("a plugin's ask to show a folder is accepted, and the window stays as it was", async ({
   page,
 }) => {
   await page.addInitScript(
@@ -67,17 +68,15 @@ test("a plugin shows a folder inside the open one in the sidebar, and nothing ou
   );
   await openApp(page, { settings: { language: "en" } });
   await emit(page, "menu-open-recent", "/work/notes/a.md");
-  await emit(page, "menu-toggle-sidebar");
-  const root = page.locator(".sidebar .tree-root-label");
-  await expect(root).toHaveText("notes");
+  await expect(page.locator("h1")).toContainText("Alpha");
   const run = async (name: string) => {
     await page.keyboard.press("ControlOrMeta+Shift+P");
     await page.keyboard.type(name);
     await page.keyboard.press("Enter");
   };
+  // Both are the plugin's commands, and both reach textus.showFolder.
   await run("Show Elsewhere");
-  await page.waitForTimeout(300);
-  await expect(root).toHaveText("notes");
   await run("Show Drafts");
-  await expect(root).toHaveText("drafts");
+  // Nothing opened, and the document on screen is still the one that was.
+  await expect(page.locator("h1")).toContainText("Alpha");
 });

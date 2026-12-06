@@ -29,7 +29,7 @@ import { readdirSync, readFileSync } from "node:fs";
 const t = resolveStrings("en") as Strings;
 
 const shortcuts: Shortcuts = {
-  ...defaultShortcuts(false),
+  ...defaultShortcuts(),
   triggerCompletion: "mod+shift+space",
   triggerGrammarCheck: "mod+shift+g",
   toggleFloatingChat: "mod+shift+k",
@@ -40,7 +40,6 @@ const shortcuts: Shortcuts = {
   toggleSourceMode: "mod+/",
   toggleTypewriterMode: "",
   findReplace: "mod+f",
-  searchFiles: "mod+shift+o",
 };
 
 /** Every entry in the tree, submenus included. */

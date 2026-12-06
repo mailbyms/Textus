@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { emit, openApp, pasteMarkdown, SAMPLE_DOC } from "./helpers";
+import { openApp, pasteMarkdown, SAMPLE_DOC } from "./helpers";
 
-// Every column's top row ends on one line - the sidebar's, the tab bar's and
-// the AI panel's - at any window width; the AI panel starts under the window
-// bar, whose right end (word count, window buttons) is the page's; and a
-// small window keeps the document its room and the panels draggable.
+// Every column's top row ends on one line - the sidebar's and the AI panel's,
+// either side of the document - at any window width; the AI panel starts
+// under the window bar, whose right end (word count, window buttons) is the
+// page's; and a small window keeps the document its room and the panels
+// draggable.
 
 async function layout(page: Page) {
   return page.evaluate(() => {
@@ -12,7 +13,6 @@ async function layout(page: Page) {
       document.querySelector(selector)!.getBoundingClientRect();
     return {
       sidebar: rect(".sidebar-header").bottom,
-      tabs: rect(".tab-bar").bottom,
       ai: rect(".agent-panel-header").bottom,
       // Where the panel's edge starts: its ::before line.
       aiEdgeTop:
@@ -23,7 +23,8 @@ async function layout(page: Page) {
         ),
       bar: rect(".window-bar").bottom,
       panel: rect(".agent-panel").width,
-      document: rect(".tab-bar").width,
+      // The document's column: the slot itself is a handle (display: contents).
+      document: rect(".main-pane").width,
     };
   });
 }
@@ -35,9 +36,6 @@ async function open(page: Page, width: number) {
     storage: { "textus-sidebar-open": "1", "textus-agent-panel-open": "1" },
   });
   await pasteMarkdown(page, SAMPLE_DOC);
-  // A second tab, for the tab bar.
-  await emit(page, "menu-open-help", "markdown");
-  await expect(page.locator(".tab-bar")).toBeVisible();
   await expect(page.locator(".agent-panel-header")).toBeVisible();
 }
 
@@ -45,8 +43,7 @@ for (const width of [820, 1280, 1920])
   test(`header lines meet at ${width}px`, async ({ page }) => {
     await open(page, width);
     const at = await layout(page);
-    expect(Math.abs(at.sidebar - at.tabs)).toBeLessThanOrEqual(1);
-    expect(Math.abs(at.ai - at.tabs)).toBeLessThanOrEqual(1);
+    expect(Math.abs(at.sidebar - at.ai)).toBeLessThanOrEqual(1);
     expect(at.aiEdgeTop).toBeGreaterThanOrEqual(at.bar - 1);
     // The document keeps at least 360 (times the scale, 1 here and up).
     expect(at.document).toBeGreaterThanOrEqual(359);

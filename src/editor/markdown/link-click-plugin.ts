@@ -58,7 +58,8 @@ async function follow(
     return followNoteLink(view, href, docPath, windowFolder());
   // A Markdown file opens in a tab; another kind in a tab too when Textus
   // shows it (a Word file, a plugin's PDF), else the app asks to open it
-  // outside.
+  // outside. Leaving this document for another: Back returns here.
+  noteJump();
   window.dispatchEvent(
     new CustomEvent<OpenFileInTab>(OPEN_FILE_IN_TAB_EVENT, {
       detail:

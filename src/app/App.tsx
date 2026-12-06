@@ -57,9 +57,7 @@ function App() {
 
   const { textusAi, tutorial, settingsOpening, pendingClose } = shell;
   const { draftsRestoredCount, setDraftsRestoredCount, wordImported } = shell;
-  const { tabs, activeTabId, setActiveTabId, addBlankTab, reorderTab } =
-    shell.tabState;
-  const { panelOpen, setPanelOpen, toggleSidebar, sidebarWidth } = shell.panels;
+  const { panelOpen, toggleSidebar, sidebarWidth } = shell.panels;
   const { agentPanel, agentPanelEl, setAgentPanelEl, toggleAgentPanel } =
     shell.panels;
   const { sidebarPresence, sidebarClosing, agentPresence, agentClosing } =
@@ -67,13 +65,10 @@ function App() {
   const { panelMode, setPanelMode } = shell.panels;
   const { activeTab, activeTitle, activeDirty, featuresPaused, wordCount } =
     docs;
-  const { openFolder, openFile, openFileDialog, handleChange } = docs;
-  const { searchFocusRequest, clearSearchFocusRequest } = docs;
-  const { showTabBar, requestCloseTab, handleTabDetach, dragHoverPreview } =
-    docs;
-  const { moveTabToNewWindow, toggleReadOnly } = docs;
+  const { openFile, openFileDialog, handleChange } = docs;
+  const { toggleReadOnly } = docs;
   const { toggleSourceMode, zenMode, setZenMode } = docs;
-  const { menuChecks, entryMoved, skillFilesDeleted } = wiring;
+  const { menuChecks, skillFilesDeleted } = wiring;
   const { documentsOpen, setDocumentsOpen, openFromDocuments } = wiring;
   const { documentRenamed, documentDeleted } = wiring;
   const { closeSaving, closeDiscarding, cancelClose, closePrompt } =
@@ -98,7 +93,7 @@ function App() {
         watch={`${panelOpen} ${agentPresence.mounted} ${zenMode}`}
         targets={() =>
           document.querySelectorAll(
-            '[data-active-tab="true"] > .editor-scroll > .editor-content, [data-active-tab="true"] > .source-view, .tab-bar > [data-flip-id]',
+            '[data-active-tab="true"] > .editor-scroll > .editor-content, [data-active-tab="true"] > .source-view',
           )
         }
         duration="--dur-slow"
@@ -149,39 +144,14 @@ function App() {
           mode={panelMode}
           onModeChange={setPanelMode}
           width={sidebarWidth}
-          openFolder={openFolder}
-          activePath={activeTab.path}
           activeContent={activeTab.content}
           activeTabId={activeTab.id}
           onToggle={toggleSidebar}
-          onClose={() => setPanelOpen(false)}
-          onOpenFile={(path, how) =>
-            void openFile(
-              path,
-              how === "beside"
-                ? { where: "beside" }
-                : { preview: how === "preview" },
-            )
-          }
-          onEntryMoved={entryMoved}
-          searchFocusRequest={searchFocusRequest}
-          onSearchFocusHandled={clearSearchFocusRequest}
           t={t}
         />
 
         <MainPane
-          tabs={tabs}
-          activeTabId={activeTabId}
-          showTabBar={showTabBar}
-          onActivate={setActiveTabId}
-          onClose={requestCloseTab}
-          onAdd={addBlankTab}
-          onDetach={handleTabDetach}
-          onMoveToNewWindow={moveTabToNewWindow}
-          onToggleReadOnly={toggleReadOnly}
-          onReorder={reorderTab}
-          onKeep={(id) => shell.tabState.updateTab(id, { preview: false })}
-          previewTab={dragHoverPreview}
+          tab={activeTab}
           onChange={handleChange}
           typewriter={settings.typewriterMode}
           tour={

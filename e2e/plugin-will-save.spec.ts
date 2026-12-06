@@ -80,5 +80,5 @@ test("a plugin's onWillSave changes what is saved, and the editor shows it", asy
   expect(saved).toContain("First. More.");
   await expect(editor).toContainText("Stamped.");
   // What shows is what was saved: nothing left unsaved.
-  await expect(page.locator(".tab-pill-dirty-dot")).toHaveCount(0);
+  await expect(page.locator(".unsaved-dot")).toHaveCount(0);
 });

@@ -43,18 +43,6 @@ export function notesRoot(conventions: Conventions | null): string | null {
   );
 }
 
-/** What a rename does to the links naming the file: the project's setting,
- *  else the notes app's ("always" in an Obsidian vault by default), else
- *  ask. */
-export function renameRule(
-  conventions: Conventions | null,
-): "always" | "ask" | "never" {
-  const rule =
-    conventions?.updateLinks?.value ??
-    conventions?.detected?.updateLinks?.value;
-  return rule === "always" || rule === "never" ? rule : "ask";
-}
-
 /** How a link written in the document `path` is written: as its folder
  *  says (the core keeps each folder's answer a moment), else as the note
  *  already links, so one page never mixes the two, else a standard link. */

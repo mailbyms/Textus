@@ -275,13 +275,14 @@ legend: "true" }`. See [Code blocks in an export](pages.md#code-blocks-in-an-exp
 
 ### Tabs and panes - `layout`
 
-`open(path or location, { where })` opens a file - `where: "beside"` in
-the pane beside the one in front, splitting the window if it isn't -
-`openView(id)`, `showSidebarTab(id)` (opens the sidebar on a tab: a
-plugin's sidebar tab id, `tree` or `outline`; from 1.3.10),
-`openWebPage(url)`, `openUntitled(text)` and
-`openExternal(url)`. `tabs()`, `activeTab()` and `split()` say what is
-open; `onDidChangeActiveTab` and `onDidChangeLayout` follow it.
+`open(path or location, { where })` opens a file, taking the place of the
+document on screen (`where` is kept for older plugins and changes nothing)
+
+- `openView(id)`, `showSidebarTab(id)` (opens the sidebar on a tab: a
+  plugin's sidebar tab id or `outline`; from 1.3.10),
+  `openWebPage(url)`, `openUntitled(text)` and
+  `openExternal(url)`. `tabs()`, `activeTab()` and `split()` say what is
+  open; `onDidChangeActiveTab` and `onDidChangeLayout` follow it.
 
 ### The folder - `files`, `metadata`
 
