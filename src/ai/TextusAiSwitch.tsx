@@ -21,7 +21,6 @@ export function useTextusAi() {
     setSettings({ textusAi: next, textusAiResumeAt: null });
   return {
     on,
-    resumeAt: on ? null : settings.textusAiResumeAt,
     set,
     pause: () => {
       setSettings({
@@ -58,9 +57,10 @@ export function useTextusAiResume() {
 }
 
 /**
- * Textus AI's button in the window bar: opens the AI panel, struck through
- * while off. Right-click pauses or turns it off; while off, a click offers to
- * turn it back on.
+ * Textus AI's button in the window bar: opens the AI panel, and its menu
+ * pauses or turns Textus AI off. Only while Textus AI is on: the master
+ * switch is in Settings, and a struck-through button in the corner for
+ * something turned off earned its place less than the room it took.
  */
 export function TextusAiButton({
   className,
@@ -80,8 +80,9 @@ export function TextusAiButton({
   const { t } = useSettings();
   const ai = useTextusAi();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  // On with chat turned off there is nothing to open; the switch is in Settings.
-  if (ai.on && !showPanel) return null;
+  // Off, the switch is Settings'; on with chat turned off there is nothing
+  // to open either.
+  if (!ai.on || !showPanel) return null;
 
   const openMenu = (e: MouseEvent<HTMLButtonElement>, atPointer: boolean) => {
     e.preventDefault();
@@ -92,45 +93,33 @@ export function TextusAiButton({
         : { x: box.left, y: box.bottom + 2 },
     );
   };
-  const until = ai.resumeAt
-    ? new Date(ai.resumeAt).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : null;
-  const tip = ai.on
-    ? `${t.agentPanelTitle} (${shortcut}) · ${t.textusAiMenuHint}`
-    : until
-      ? t.textusAiPausedTooltip.replace("{time}", until)
-      : t.textusAiOffTooltip;
-  const items: (ContextMenuItem | "separator")[] = ai.on
-    ? [
-        // The panel has no close button of its own on the desktop: this
-        // button opens and closes it, and its menu says so too.
-        ...(panelOpen
-          ? [
-              { label: t.textusAiClosePanel, onSelect: onTogglePanel },
-              "separator" as const,
-            ]
-          : []),
-        { label: t.textusAiPause, onSelect: ai.pause },
-        { label: t.textusAiTurnOff, onSelect: () => ai.toggle() },
-      ]
-    : [{ label: t.textusAiTurnOn, onSelect: () => ai.toggle() }];
+  const tip = `${t.agentPanelTitle} (${shortcut}) · ${t.textusAiMenuHint}`;
+  const items: (ContextMenuItem | "separator")[] = [
+    // The panel has no close button of its own on the desktop: this button
+    // opens and closes it, and its menu says so too.
+    ...(panelOpen
+      ? [
+          { label: t.textusAiClosePanel, onSelect: onTogglePanel },
+          "separator" as const,
+        ]
+      : []),
+    { label: t.textusAiPause, onSelect: ai.pause },
+    { label: t.textusAiTurnOff, onSelect: () => ai.toggle() },
+  ];
 
   return (
     <>
       <Tooltip text={tip}>
         <button
           type="button"
-          className={`${className}${ai.on && panelOpen ? " window-bar-toggle-on" : ""}${ai.on ? "" : " textus-ai-button-off"}`}
-          aria-pressed={ai.on ? panelOpen : undefined}
-          aria-label={ai.on ? t.agentPanelTitle : t.textusAiOff}
+          className={`${className}${panelOpen ? " window-bar-toggle-on" : ""}`}
+          aria-pressed={panelOpen}
+          aria-label={t.agentPanelTitle}
           aria-haspopup="menu"
-          onClick={(e) => (ai.on ? onTogglePanel() : openMenu(e, false))}
+          onClick={() => onTogglePanel()}
           onContextMenu={(e) => openMenu(e, e.button === 2)}
         >
-          <AssistantIcon off={!ai.on} />
+          <AssistantIcon />
         </button>
       </Tooltip>
       {/* On <body>: the bar's status group takes no pointer events. */}

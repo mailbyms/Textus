@@ -231,8 +231,8 @@ describe("the lessons' copy", () => {
     render(<Harness language="ko" />);
     const ko = resolveStrings("ko");
     expect(screen.getByText(ko.tutorialDoneMemory)).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: ko.menuHelpTutorials }));
-    fireEvent.click(screen.getByRole("button", { name: ko.menuHelpCommunity }));
+    fireEvent.click(screen.getByRole("button", { name: ko.tutorialOnline }));
+    fireEvent.click(screen.getByRole("button", { name: ko.tutorialCommunity }));
     expect(links.openTutorialsPage).toHaveBeenCalledWith("ko");
     expect(links.openCommunityPage).toHaveBeenCalledWith("ko");
   });

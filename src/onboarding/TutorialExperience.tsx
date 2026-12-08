@@ -101,14 +101,14 @@ export function TutorialExperience({
           className="tutorial-btn"
           onClick={() => void links.openTutorialsPage(language)}
         >
-          {t.menuHelpTutorials}
+          {t.tutorialOnline}
         </button>
         <button
           type="button"
           className="tutorial-btn"
           onClick={() => void links.openCommunityPage(language)}
         >
-          {t.menuHelpCommunity}
+          {t.tutorialCommunity}
         </button>
       </div>
     );

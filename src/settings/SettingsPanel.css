@@ -1116,65 +1116,6 @@ button.settings-skill-action:focus-visible {
   justify-content: flex-end;
 }
 
-/* Settings › About: the app on its own, centred. */
-.settings-about {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 32px 0 24px;
-  text-align: center;
-}
-
-.settings-about-icon {
-  width: 88px;
-  height: 88px;
-  margin-bottom: 8px;
-}
-
-.settings-about-name {
-  font-size: var(--text-large-title);
-  font-weight: 600;
-  color: var(--ui-text);
-}
-
-.settings-about-version {
-  font-size: var(--text-body);
-  color: var(--ui-muted);
-  cursor: default;
-  user-select: none;
-  -webkit-user-select: none;
-  font-variant-numeric: tabular-nums;
-}
-
-.settings-about-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-/* Two classes: .text-button's own width (100%) comes later in the cascade. */
-.settings-about .settings-about-link {
-  width: auto;
-  padding-inline: 16px;
-}
-
-/* Update channel: an ordinary settings row, under the update button. */
-.settings-about-channel {
-  width: 100%;
-  max-width: 420px;
-  margin-top: 8px;
-  text-align: start;
-}
-
-.settings-about-credit {
-  margin-top: 4px;
-  font-size: var(--text-footnote);
-  color: var(--ui-muted);
-}
-
 /* The Get more themes row sits between other rows; a link row's
    `border: none` would drop the card's hairline above it. */
 .settings-group-body > * + button.theme-more-entry {
@@ -1262,12 +1203,6 @@ button.settings-skill-action:focus-visible {
 
 .settings-back-chevron {
   transform: rotate(180deg);
-}
-
-.settings-about-status {
-  flex-basis: 100%;
-  font-size: var(--text-footnote);
-  color: var(--ui-muted);
 }
 
 /* Character spacing: the kind, then Word's "By" in points beside it. */

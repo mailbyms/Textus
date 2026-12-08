@@ -69,11 +69,8 @@ the `quickNote*` and `openAtLogin` fields an rc.1 settings file may still
 have are read by nothing, and neither is the data directory's `quick-note/`
 folder.
 
-`settings.json`'s `updateChannel` is **Settings › General › About Textus ›
-Update channel**: `"stable"` (the default; a missing or unknown value means
-the same) or `"beta"`. Rust doesn't read the file for it: the frontend sends
-the channel with each update check (`check_for_update` in
-`src-tauri/src/commands/update.rs`).
+An rc.1 settings file may also carry `updateChannel`; the fork has no in-app
+updater, so nothing reads it and a leftover value is harmless.
 
 ### Data directory
 

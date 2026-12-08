@@ -59,6 +59,8 @@ export type NativeMenuId =
   | "help-community"
   | "help-report"
   | "help-tutorials"
+  /// Help > About Textus: the window's About dialog.
+  | "help-about"
   | "manage-plugins"
   | "command-palette"
   | `plugin-command:${string}`
@@ -345,24 +347,11 @@ export function buildAppMenu(
       ],
     },
     ...pluginsMenu(t, plugins),
+    // One item: About, with the version. Everything else Help used to offer
+    // (the guides, the videos, the community, the report form) is gone.
     {
       label: t.menuHelp,
-      submenu: [
-        {
-          label: t.menuHelpWelcome,
-          action: { native: "help-doc:welcome" },
-        },
-        "separator",
-        { label: t.menuHelpMarkdown, action: { native: "help-doc:markdown" } },
-        { label: t.menuHelpAgent, action: { native: "help-doc:agent" } },
-        { label: t.menuHelpTutorials, action: { native: "help-tutorials" } },
-        "separator",
-        {
-          label: t.menuHelpCommunity,
-          action: { native: "help-community" },
-        },
-        { label: t.menuHelpReport, action: { native: "help-report" } },
-      ],
+      submenu: [{ label: t.aboutTextus, action: { native: "help-about" } }],
     },
     "separator",
     { label: t.menuSettings, accel: "mod+,", action: { native: "settings" } },

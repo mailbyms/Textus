@@ -85,6 +85,24 @@ export function WindowBar({
     onToggleAgent,
   );
   const { titleRef, statusRef } = useTitleRoom();
+  // The iPhone and the iPad open the sidebar from their own bar. Every other
+  // window has the button at the row's left end, before the menu bar: View >
+  // Toggle Sidebar says the same thing, but a caption row with no visible way
+  // to the sidebar reads as one that cannot open it. With the ☰ instead, the
+  // app menu keeps the corner and the button follows it.
+  const sidebarToggle = !isIOSApp && (
+    <Tooltip text={`${t.menuToggleSidebar} (${sidebarShortcut})`}>
+      <button
+        type="button"
+        className="window-bar-sidebar-toggle"
+        aria-pressed={sidebarOpen}
+        aria-label={t.menuToggleSidebar}
+        onClick={onToggleSidebar}
+      >
+        <SidebarToggleIcon />
+      </button>
+    </Tooltip>
+  );
   return (
     <>
       {/* The frosted bar's glass, layered under it: see window-bar.css. */}
@@ -94,6 +112,7 @@ export function WindowBar({
         <i />
       </div>
       <header className="window-bar" data-tauri-drag-region>
+        {menuBar && sidebarToggle}
         {menuBar ? (
           <>
             <MenuBar checks={menuChecks} />
@@ -107,20 +126,7 @@ export function WindowBar({
             checks={pages ? { ...menuChecks, words } : menuChecks}
           />
         )}
-        {/* The iPhone and the iPad open the sidebar from their own bar. */}
-        {!isIOSApp && !menuBar && (
-          <Tooltip text={`${t.menuToggleSidebar} (${sidebarShortcut})`}>
-            <button
-              type="button"
-              className="window-bar-sidebar-toggle"
-              aria-pressed={sidebarOpen}
-              aria-label={t.menuToggleSidebar}
-              onClick={onToggleSidebar}
-            >
-              <SidebarToggleIcon />
-            </button>
-          </Tooltip>
-        )}
+        {!menuBar && sidebarToggle}
         {/* The unsaved dot leads the title, as a native edited title does. */}
         <span className="window-bar-title" ref={titleRef}>
           {dirty && (

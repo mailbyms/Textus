@@ -34,6 +34,7 @@ import type { DiagramEngine, Shortcuts } from "../../prefs/SettingsContext";
 import { openCommandPalette } from "../command-palette-entry";
 import { copyPath } from "../../clipboard/copy-path";
 import { openReportProblem } from "../report/report-open";
+import { openAbout } from "../about/about-open";
 
 export interface MenuBridgeHandlers {
   activeTabId: string;
@@ -138,6 +139,8 @@ export function useMenuBridge(handlers: MenuBridgeHandlers): void {
       ),
       listenToThisWindow("menu-close-folder", () => h().closeFolder()),
       listenToThisWindow("menu-help-report", openReportProblem),
+      // Help > About Textus: the app's version in the window's dialog.
+      listenToThisWindow("menu-help-about", openAbout),
       listenToThisWindow("menu-documents", () => h().onOpenDocuments()),
       listenToThisWindow("menu-share", () => void h().shareActiveTab()),
       listenToThisWindow(

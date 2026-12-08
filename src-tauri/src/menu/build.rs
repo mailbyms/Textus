@@ -367,23 +367,13 @@ pub(crate) fn build(
         builder.build()?
     };
 
-    let help = |doc: &str, english: &'static str| {
-        let id = format!("{HELP_DOC_PREFIX}{doc}");
-        let text = l(&id, english);
-        (id, text)
-    };
-    let (welcome_id, welcome) = help("welcome", "Welcome and Tutorial");
-    let (markdown_id, markdown) = help("markdown", "Markdown Guide");
-    let (agent_id, agent) = help("agent", "AI Features Guide");
+    // One item: About, which opens the window's dialog with the app's
+    // version. The guides, the videos, the community and the report form are
+    // no longer in the menu.
+    let help_about_item =
+        MenuItemBuilder::with_id(HELP_ABOUT_ID, l(HELP_ABOUT_ID, "About Textus")).build(app)?;
     let help_menu = SubmenuBuilder::new(app, l("menu:help", "Help"))
-        .text(welcome_id, welcome)
-        .separator()
-        .text(markdown_id, markdown)
-        .text(agent_id, agent)
-        .text(TUTORIALS_ID, l(TUTORIALS_ID, "Online Tutorials"))
-        .separator()
-        .text(COMMUNITY_ID, l(COMMUNITY_ID, "Join the Community"))
-        .text(REPORT_ID, l(REPORT_ID, "Report a Problem…"))
+        .item(&help_about_item)
         .build()?;
 
     // Filled by rebuild_plugin_menu from the enabled plugins; none where plugins

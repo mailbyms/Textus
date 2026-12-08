@@ -100,7 +100,8 @@
   padding-left: 12px;
 }
 
-/* The row's first control: the sidebar's toggle. */
+/* The row's first control where the app draws no menu bar, and the next one
+   after the menu bar or the ☰ where it does: a hair of space either way. */
 .window-bar-sidebar-toggle {
   flex-shrink: 0;
 }
@@ -108,6 +109,20 @@
 .window-menu-anchor + .window-bar-sidebar-toggle,
 .window-menu-button + .window-bar-sidebar-toggle {
   margin-left: 2px;
+}
+
+/* First in the row, the menu bar starts after the button rather than at the
+   window's edge; and where the window is too narrow for the titles, the ☰
+   takes its own left margin off so it does not crowd the button. */
+.window-bar-sidebar-toggle + .window-menu-bar {
+  margin-left: 2px;
+}
+
+.window-bar-sidebar-toggle
+  + .window-menu-bar
+  + .window-menu-fallback
+  .window-menu-button {
+  margin-left: 0;
 }
 
 /* Modal backdrops stop at the window bar, or the window can't be moved or

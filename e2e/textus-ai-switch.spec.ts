@@ -27,8 +27,9 @@ const providerRequests = (page: Page) =>
     PROVIDER_COMMANDS,
   );
 
-/** The window bar's one AI button: the panel while on, struck through
- *  (`.textus-ai-button-off`) while off. */
+/** The window bar's one AI button: the panel while Textus AI is on, and
+ *  nothing at all while it is off - the master switch is in Settings and in
+ *  the menu. */
 const aiButton = (page: Page) => page.locator(".window-bar .window-bar-toggle");
 const panelButton = (page: Page) =>
   page.locator('.window-bar-toggle[aria-label="Textus AI"]');
@@ -36,13 +37,12 @@ const panelButton = (page: Page) =>
 async function turnOff(page: Page) {
   await aiButton(page).click({ button: "right" });
   await page.getByRole("menuitem", { name: "关闭 Textus AI" }).click();
-  await expect(aiButton(page)).toHaveClass(/textus-ai-button-off/);
+  await expect(aiButton(page)).toHaveCount(0);
 }
 
 async function turnOn(page: Page) {
-  await aiButton(page).click();
-  await page.getByRole("menuitem", { name: "开启 Textus AI" }).click();
-  await expect(aiButton(page)).not.toHaveClass(/textus-ai-button-off/);
+  await emit(page, "menu-toggle-textus-ai");
+  await expect(aiButton(page)).toBeVisible();
 }
 
 const savedSetting = (page: Page, key: string) =>
@@ -58,7 +58,7 @@ async function typeAtEnd(page: Page, text: string, typed: string) {
   await page.keyboard.type(typed);
 }
 
-test("the AI button turns Textus AI off and on from its right-click menu", async ({
+test("the AI button turns Textus AI off from its right-click menu, and goes with it", async ({
   page,
 }) => {
   await openApp(page);
@@ -69,12 +69,8 @@ test("the AI button turns Textus AI off and on from its right-click menu", async
   await expect(button.locator("svg path")).toHaveCount(1);
 
   await turnOff(page);
-  // Struck through, named for what it is now, and no panel to open.
-  await expect(button).toHaveAccessibleName("Textus AI 已关闭");
-  await expect(button.locator("svg path")).toHaveCount(3);
-  await expect(button).toHaveAccessibleDescription(
-    "Textus AI 已关闭 · 点击开启",
-  );
+  // Off, the corner is empty: no struck-through mark, no menu to open.
+  await expect(button).toHaveCount(0);
   await expect(page.locator(".agent-panel-view")).toHaveCount(0);
   expect(await savedSetting(page, "textusAi")).toBe(false);
   expect(await savedSetting(page, "textusAiResumeAt")).toBe(null);
@@ -92,16 +88,13 @@ test("a pause turns Textus AI off for an hour, and it comes back by itself", asy
   await openApp(page);
   await aiButton(page).click({ button: "right" });
   await page.getByRole("menuitem", { name: "暂停 1 小时" }).click();
-  await expect(aiButton(page)).toHaveClass(/textus-ai-button-off/);
-  await expect(aiButton(page)).toHaveAccessibleDescription(
-    /^Textus AI 已暂停，.+ 自动开启 · 点击开启$/,
-  );
+  await expect(aiButton(page)).toHaveCount(0);
   expect(await savedSetting(page, "textusAiResumeAt")).toEqual(
     expect.any(Number),
   );
 
   await page.clock.fastForward(60 * 60 * 1000);
-  await expect(aiButton(page)).not.toHaveClass(/textus-ai-button-off/);
+  await expect(aiButton(page)).toBeVisible();
   expect(await savedSetting(page, "textusAi")).toBe(true);
   expect(await savedSetting(page, "textusAiResumeAt")).toBe(null);
 });
@@ -112,7 +105,6 @@ test("a pause that ran out while Textus was closed is over at launch", async ({
   await openApp(page, {
     settings: { textusAi: false, textusAiResumeAt: Date.now() - 1000 },
   });
-  await expect(aiButton(page)).not.toHaveClass(/textus-ai-button-off/);
   await expect(panelButton(page)).toBeVisible();
 });
 
@@ -126,7 +118,7 @@ test("while Textus AI is off, no request reaches an AI service, from launch on",
   await openApp(page, {
     settings: { textusAi: false, enableGrammarCheck: false },
   });
-  await expect(aiButton(page)).toHaveClass(/textus-ai-button-off/);
+  await expect(aiButton(page)).toHaveCount(0);
 
   // Typing, which would ask for a completion and a grammar check.
   await typeAtEnd(page, "The keeper woke before dawn", " and the sea");
@@ -250,10 +242,10 @@ test("the menu and the shortcut turn it off and on too", async ({ page }) => {
   });
   await page.locator(".milkdown").click();
   await page.keyboard.press("ControlOrMeta+Alt+A");
-  await expect(aiButton(page)).toHaveClass(/textus-ai-button-off/);
+  await expect(aiButton(page)).toHaveCount(0);
   // The iPhone's menu, as the backend sends it.
   await emit(page, "menu-toggle-textus-ai");
-  await expect(aiButton(page)).not.toHaveClass(/textus-ai-button-off/);
+  await expect(aiButton(page)).toBeVisible();
 });
 
 test("the popped-out AI window says it is off and turns it back on", async ({
@@ -294,21 +286,20 @@ test("the popped-out AI window says it is off and turns it back on", async ({
 
   await chat.locator(".chat-window-ai-off button").click();
   await expect(chat.locator(".chat-window-body textarea")).toBeVisible();
-  await expect(aiButton(page)).not.toHaveClass(/textus-ai-button-off/);
+  // The main window's button comes back with it.
+  await expect(aiButton(page)).toBeVisible();
 });
 
 test.describe("on a phone", () => {
   test.use(PHONE);
 
-  test("off, the title row's AI button is struck through and a tap turns it back on, as the capsule", async ({
+  test("off, the title row has nothing of it; on, the capsule", async ({
     page,
   }) => {
     await openPhone(page, { settings: { textusAi: false } });
-    const button = aiButton(page);
-    await expect(button).toHaveClass(/textus-ai-button-off/);
-    await button.tap();
-    await page.getByRole("menuitem", { name: "Turn on Textus AI" }).tap();
-    await expect(button).toHaveCount(0);
+    await expect(aiButton(page)).toHaveCount(0);
+    await expect(page.locator(".page-switch")).toHaveCount(0);
+    await emit(page, "menu-toggle-textus-ai");
     await expect(page.locator(".page-switch")).toBeVisible();
   });
 });

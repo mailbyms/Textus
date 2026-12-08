@@ -94,6 +94,10 @@ const HELP_DOC_PREFIX: &str = "help-doc:";
 const COMMUNITY_ID: &str = "help-community";
 /// Help > Report a Problem, the window's own dialog.
 const REPORT_ID: &str = "help-report";
+/// Help > About Textus: the window's About dialog, with the app's version.
+/// Its own id, not "about": muda gives the macOS app menu's predefined About
+/// that id, and dispatch would catch its clicks too.
+const HELP_ABOUT_ID: &str = "help-about";
 /// Help > Online Tutorials, opened the same way as Join the Community.
 const TUTORIALS_ID: &str = "help-tutorials";
 /// Format menu ids carry the block kind to insert: "insert-block:<kind>".
@@ -436,6 +440,8 @@ fn dispatch(app_handle: &tauri::AppHandle, id: &str) {
         } else {
             let _ = commands::links::open_community(app_handle, None);
         }
+    } else if id == HELP_ABOUT_ID {
+        emit_to_focused(app_handle, "menu-help-about");
     } else if id == REPORT_ID {
         emit_to_focused(app_handle, "menu-help-report");
     } else if id == TUTORIALS_ID {

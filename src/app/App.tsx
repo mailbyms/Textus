@@ -32,6 +32,7 @@ import { NoticeHost } from "../ui/notices";
 import "../plugins/plugins.css";
 import "./App.css";
 import { ReportProblemHost } from "./report/report-open";
+import { AboutHost } from "./about/about-open";
 import { lazyModule } from "../lazy/lazy-module";
 import { lazyComponent } from "../lazy/lazy-component";
 import { usePanelsReport } from "../plugins/panels-state";
@@ -232,6 +233,7 @@ function App() {
         </Presence>
         <AppDialogHost okLabel={t.dialogOk} />
         <ReportProblemHost t={t} settings={settings} />
+        <AboutHost t={t} />
         <QuickPickHost
           emptyLabel={t.pluginQuickPickEmpty}
           okLabel={t.pluginOk}

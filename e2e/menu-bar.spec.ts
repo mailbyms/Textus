@@ -4,8 +4,9 @@ import { emit, mockInvoke, openApp, pasteMarkdown } from "./helpers";
 /**
  * The menu bar, where the app draws the window frame (Windows and Linux): on
  * by default in the app, pinned off in these specs so the ☰ flows still run;
- * each title opens its list, the pointer or ← / → moves between them, and the
- * ☰ returns in a window too narrow.
+ * each title opens its list, the pointer or ← / → moves between them, the ☰
+ * returns in a window too narrow, and the sidebar's button stays in the row
+ * whether the bar is there or not.
  */
 
 const bar = '[role="menubar"]';
@@ -24,10 +25,16 @@ test("with the bar off: the ☰ and the sidebar's button", async ({ page }) => {
     .click();
   await dialog.getByRole("checkbox", { name: "Show the menu bar" }).click();
   await expect(page.locator(bar)).toBeVisible();
-  await expect(page.locator(".window-bar [aria-label='Sidebar']")).toHaveCount(
-    0,
-  );
   await expect(page.locator(".window-menu-button")).toBeHidden();
+  // The bar takes the ☰'s place, not the sidebar button's: the row still
+  // has one, at its left end, and it still opens the sidebar.
+  const toggle = page.locator('.window-bar [aria-label="Sidebar"]');
+  await expect(toggle).toBeVisible();
+  const toggleBox = (await toggle.boundingBox())!;
+  const barBox = (await page.locator(bar).boundingBox())!;
+  expect(toggleBox.x + toggleBox.width).toBeLessThanOrEqual(barBox.x);
+  await toggle.click();
+  await expect(page.locator(".sidebar")).not.toHaveClass(/sidebar-collapsed/);
 });
 
 test("each title opens its list; the pointer and ← / → move along", async ({

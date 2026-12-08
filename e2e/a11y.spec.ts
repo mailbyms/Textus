@@ -169,10 +169,18 @@ for (const colorScheme of ["light", "dark"] as const) {
         await scan(page, `settings ${i} ${colorScheme}`);
       }
       await nav.first().click();
-      await page.getByRole("button", { name: "About Textus" }).click();
-      await expect(page.getByRole("region", { name: "About" })).toBeVisible();
-      await scan(page, `about ${colorScheme}`);
 
+      // Help › About Textus is a dialog the menu opens, not a page.
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".settings-panel")).toHaveCount(0);
+      await emit(page, "menu-help-about");
+      const about = page.getByRole("dialog", { name: "About Textus" });
+      await expect(about).toBeVisible();
+      await scan(page, `about ${colorScheme}`);
+      await page.keyboard.press("Escape");
+      await expect(about).toHaveCount(0);
+
+      await emit(page, "menu-open-settings");
       await page.locator(".settings-nav-item").nth(1).click();
       await page.getByRole("button", { name: "Get more themes" }).click();
       await expect(

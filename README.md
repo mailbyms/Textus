@@ -10,11 +10,6 @@
   下笔成章，AI 研墨
 </p>
 
-<p align="center">
-  <a href="https://textus.md"><strong>官网</strong></a> ·
-  <a href="https://github.com/CatVinci-Studio/Textus/releases/latest"><strong>下载</strong></a>
-</p>
-
 ## 写作
 
 所见即所得，使用 Markdown 快速排版。支持多种导出格式，包括 PDF、Word、HTML。
@@ -30,6 +25,8 @@ macOS、Windows、Linux 使用同一条命令。先安装 Node.js 22 或更高�
 ```sh
 npm install
 npm run tauri build
+# 只生成单个可执行文件/不生成安装包
+npx tauri build --no-bundle
 ```
 
 安装包生成在 `src-tauri/target/release/bundle/`。开发时需要热重载，可用 `npm run tauri dev`。

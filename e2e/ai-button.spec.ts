@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { openApp, openPhone, PHONE } from "./helpers";
+import { emit, openApp, openPhone, PHONE } from "./helpers";
 
-// The window bar's AI panel button: the app icon's quill, struck through
-// while Textus AI is off. The phone's title row draws the same button.
+// The window bar's AI panel button: the app icon's quill, while Textus AI is
+// on. The phone's title row draws the same button, or its own capsule.
 
 const button = '.window-bar-toggle[aria-label="Textus AI"]';
 
@@ -45,10 +45,23 @@ test("the panel has no close button; the quill and its menu close it", async ({
   ).toHaveCount(0);
 });
 
+test("off, the bar has no button at all; on again, it comes back", async ({
+  page,
+}) => {
+  await openApp(page, { settings: { language: "en" } });
+  await expect(page.locator(button)).toBeVisible();
+  // The master switch, from the menu (Settings has it too).
+  await emit(page, "menu-toggle-textus-ai");
+  await expect(page.locator(button)).toHaveCount(0);
+  await expect(page.locator(".agent-panel-view")).toHaveCount(0);
+  await emit(page, "menu-toggle-textus-ai");
+  await expect(page.locator(button)).toBeVisible();
+});
+
 test.describe("on a phone", () => {
   test.use(PHONE);
 
-  test("Textus AI is the title row's capsule, and the quill again while off", async ({
+  test("Textus AI is the title row's capsule while on, and nothing while off", async ({
     page,
   }) => {
     await openPhone(page);
@@ -58,8 +71,6 @@ test.describe("on a phone", () => {
 
     await openPhone(page, { settings: { textusAi: false } });
     await expect(page.locator(".page-switch")).toHaveCount(0);
-    await expect(
-      page.locator(".window-bar-toggle.textus-ai-button-off"),
-    ).toBeVisible();
+    await expect(page.locator(".window-bar-toggle")).toHaveCount(0);
   });
 });

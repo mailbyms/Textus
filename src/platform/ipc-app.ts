@@ -177,8 +177,8 @@ export const links = {
    *  clip or from the top. */
   openTutorialsPage: (language: Lang, clip?: string) =>
     command("open_tutorials_page", clip ?? null, language),
-  /** About Textus's links and the theme gallery's website, by name. */
-  openAboutLink: (page: "github" | "discord" | "qq" | "themes" | "listing") =>
+  /** The theme gallery's and the plugin market's pages, by name. */
+  openAboutLink: (page: "themes" | "listing") =>
     command("open_about_link", page),
   /** A web or mail link Ctrl/Cmd+clicked in a document. */
   openWebLink: (url: string) => command("open_web_link", url),
