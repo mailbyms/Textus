@@ -39,6 +39,14 @@ export interface Settings {
   theme: ThemeMode;
   /// Show the document through the window bar, blurred, as it scrolls under.
   frostedTitleBar: boolean;
+  /// Paint the window bar with the colour the OS puts on native window title
+  /// bars - Windows' accent colour when "Show accent color on title bars"
+  /// is on; replaces the frosted bar while on.
+  followSystemTitleBarColor: boolean;
+  /// Fill the window bar with a fixed dark charcoal (macOS and Linux, which
+  /// have no system title bar colour to follow); replaces the frosted bar
+  /// while on.
+  darkTitleBar: boolean;
   /** Off, Textus AI makes no request to any AI service, whatever the
    *  features below are set to; they keep their values. Rust reads it too. */
   textusAi: boolean;
@@ -248,6 +256,8 @@ export const DEFAULT_SETTINGS: Settings = {
   languageChosen: false,
   theme: "system",
   frostedTitleBar: false,
+  followSystemTitleBarColor: false,
+  darkTitleBar: false,
   textusAi: true,
   textusAiResumeAt: null,
   enableCompletion: true,

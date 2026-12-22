@@ -261,6 +261,8 @@ pub(crate) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         commands::clipboard::clipboard_text,
         commands::input_source::set_roman_input,
         commands::system_info::system_info,
+        #[cfg(desktop)]
+        commands::system_title_bar::system_title_bar_color,
         commands::fonts::system_font_families,
         commands::system_info::send_problem_report,
         #[cfg(desktop)]

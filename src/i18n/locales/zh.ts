@@ -1351,6 +1351,12 @@ export default {
   appearanceDark: "深色",
   frostedTitleBarLabel: "标题栏毛玻璃",
   frostedTitleBarHelp: "内容滚动到标题栏下方时，透出并模糊显示。",
+  systemTitleBarLabel: "跟随系统标题栏颜色",
+  systemTitleBarHelp:
+    "使用 Windows 为窗口标题栏设置的强调色（需在系统设置中开启“在标题栏和窗口边框上显示强调色”）；开启后取代毛玻璃效果。",
+  darkTitleBarLabel: "深色标题栏",
+  darkTitleBarHelp:
+    "把标题栏填成纯深灰色，让可拖动的区域和页面区分开；开启后取代毛玻璃效果。",
   pdfPreparing: "正在准备 PDF…",
   pdfFailed: "无法准备 PDF：",
   languageWelcomeTitle: "选择你的语言",

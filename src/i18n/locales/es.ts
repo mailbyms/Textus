@@ -1501,6 +1501,12 @@ para usar una.
   frostedTitleBarLabel: "Barra de título translúcida",
   frostedTitleBarHelp:
     "El contenido se ve difuminado al desplazarse bajo la barra de título.",
+  systemTitleBarLabel: "Seguir el color de la barra de título del sistema",
+  systemTitleBarHelp:
+    "Usa el color de acento que Windows aplica a las barras de título (activa «Mostrar el color de acento en las barras de título y los bordes de ventana» en Configuración de Windows); sustituye la barra translúcida mientras está activado.",
+  darkTitleBarLabel: "Barra de título oscura",
+  darkTitleBarHelp:
+    "Rellena la barra de título de gris carbón sólido para separar la zona arrastrable de la página; sustituye el efecto translúcido mientras está activada.",
   pdfPreparing: "Preparando el PDF…",
   pdfFailed: "No se pudo preparar el PDF:",
   languageWelcomeTitle: "Elige tu idioma",

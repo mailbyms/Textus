@@ -16,6 +16,39 @@ window.__textusBoot = function (boot, themeCss) {
   window.__BOOT__ = boot;
   var settings = boot.settings || {};
 
+  // Matches systemTitleBarPalette() in src/theme/system-title-bar.ts, so the
+  // first frame already wears the system title bar colour when Rust sent it.
+  function applySystemTitleBar(root, hex) {
+    var match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+    if (!match) return;
+    var rgb = [match[1], match[2], match[3]].map(function (part) {
+      return parseInt(part, 16);
+    });
+    function luminance(channels) {
+      var linear = channels.map(function (value) {
+        var s = value / 255;
+        return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    }
+    var lum = luminance(rgb);
+    var whiteContrast = 1.05 / (lum + 0.05);
+    var inkContrast = (lum + 0.05) / (luminance([26, 28, 34]) + 0.05);
+    var text = whiteContrast >= inkContrast ? [255, 255, 255] : [26, 28, 34];
+    function colour(alpha) {
+      var channels = text.join(", ");
+      return alpha === 1
+        ? "rgb(" + channels + ")"
+        : "rgb(" + text.join(" ") + " / " + Math.round(alpha * 100) + "%)";
+    }
+    root.style.setProperty("--titlebar-bg", "rgb(" + rgb.join(", ") + ")");
+    root.style.setProperty("--titlebar-text", colour(1));
+    root.style.setProperty("--titlebar-muted", colour(0.9));
+    root.style.setProperty("--titlebar-hover", colour(0.18));
+    root.style.setProperty("--titlebar-divider", colour(0.14));
+    root.setAttribute("data-system-title-bar", "");
+  }
+
   function apply(root) {
     // Same mapping as localeOf() in src/i18n/langs.ts: a code of LANGS,
     // with Chinese given the region that picks its glyphs.
@@ -63,6 +96,14 @@ window.__textusBoot = function (boot, themeCss) {
     if (themeCss) root.setAttribute("data-user-theme", "");
     else if (builtin.indexOf(settings.themeId) >= 0)
       root.setAttribute("data-content-theme", settings.themeId);
+    // Windows only, when Follow system title bar color is on: the accent
+    // colour Rust read for the first frame (none elsewhere). Elsewhere a
+    // dark title bar is the fixed palette window-bar.css maps from
+    // data-dark-title-bar, set here before the first frame.
+    if (typeof boot.titleBarColor === "string")
+      applySystemTitleBar(root, boot.titleBarColor);
+    else if (settings.darkTitleBar === true)
+      root.setAttribute("data-dark-title-bar", "");
     // macOS only (native_titlebar_height in lib.rs): what the window bar
     // lines its contents up with, so they sit level with the traffic lights.
     if (typeof boot.titlebarHeight === "number")

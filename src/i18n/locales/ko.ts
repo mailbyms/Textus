@@ -1416,6 +1416,12 @@ ${AI_NAME}에게 주는 글쓰기 지침으로, 모든 문서에 적용됩니다
   frostedTitleBarLabel: "제목 표시줄 흐림 효과",
   frostedTitleBarHelp:
     "콘텐츠가 제목 표시줄 아래로 스크롤되면 흐리게 비쳐 보입니다.",
+  systemTitleBarLabel: "시스템 제목 표시줄 색상 따르기",
+  systemTitleBarHelp:
+    "Windows가 창 제목 표시줄에 적용하는 강조색을 사용합니다(Windows 설정에서 ‘제목 표시줄 및 창 테두리에 강조색 표시’를 켜세요). 켜면 흐린 제목 표시줄을 대체합니다.",
+  darkTitleBarLabel: "어두운 제목 표시줄",
+  darkTitleBarHelp:
+    "제목 표시줄을 짙은 차콜색 단색으로 칠해 드래그할 수 있는 영역을 페이지와 구분합니다. 켜면 흐림 효과 대신 적용됩니다.",
   pdfPreparing: "PDF 준비 중…",
   pdfFailed: "PDF를 준비하지 못했습니다:",
   languageWelcomeTitle: "언어를 선택하세요",

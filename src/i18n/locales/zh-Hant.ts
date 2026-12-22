@@ -1356,6 +1356,12 @@ export default {
   appearanceDark: "深色",
   frostedTitleBarLabel: "標題列毛玻璃",
   frostedTitleBarHelp: "內容捲動到標題列下方時，透出並模糊顯示。",
+  systemTitleBarLabel: "跟隨系統標題列顏色",
+  systemTitleBarHelp:
+    "使用 Windows 為視窗標題列設定的強調色（需在系統設定中開啟「在標題列和視窗邊框上顯示強調色」）；開啟後取代毛玻璃效果。",
+  darkTitleBarLabel: "深色標題列",
+  darkTitleBarHelp:
+    "把標題列填成純深灰色，讓可拖曳的區域和頁面區分開；開啟後取代毛玻璃效果。",
   pdfPreparing: "正在準備 PDF…",
   pdfFailed: "無法準備 PDF：",
   languageWelcomeTitle: "選擇你的語言",

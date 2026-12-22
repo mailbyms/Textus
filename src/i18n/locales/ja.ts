@@ -1431,6 +1431,12 @@ ${AI_NAME}への執筆の指示です。すべての文書に適用されます�
   frostedTitleBarLabel: "タイトルバーのすりガラス",
   frostedTitleBarHelp:
     "コンテンツがタイトルバーの下にスクロールすると、ぼかして透けて見えます。",
+  systemTitleBarLabel: "システムのタイトルバーの色に合わせる",
+  systemTitleBarHelp:
+    "Windows がウィンドウのタイトルバーに使う強調色を反映します（Windows の設定で「タイトル バーとウィンドウの境界にアクセント カラーを表示する」をオンにしてください）。オンにするとすりガラス表示の代わりになります。",
+  darkTitleBarLabel: "ダークなタイトルバー",
+  darkTitleBarHelp:
+    "タイトルバーを濃いチャコールグレーの単色で塗り、ドラッグできる領域をページと区別します。オンにするとすりガラス効果の代わりになります。",
   pdfPreparing: "PDF を準備中…",
   pdfFailed: "PDF を準備できませんでした：",
   languageWelcomeTitle: "言語を選択",

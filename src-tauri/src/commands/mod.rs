@@ -36,6 +36,8 @@ pub mod recents;
 #[cfg(desktop)]
 pub mod session;
 pub mod system_info;
+#[cfg(desktop)]
+pub mod system_title_bar;
 pub mod theme_gallery;
 pub mod themes;
 #[cfg(desktop)]

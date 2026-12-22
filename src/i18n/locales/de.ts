@@ -1495,6 +1495,12 @@ Skills liegen im Ordner skills/ neben dieser Datei, je Skill eine
   frostedTitleBarLabel: "Milchige Titelleiste",
   frostedTitleBarHelp:
     "Inhalte scheinen unscharf durch, wenn sie unter die Titelleiste scrollen.",
+  systemTitleBarLabel: "Systemfarbe der Titelleiste folgen",
+  systemTitleBarHelp:
+    "Verwendet die Akzentfarbe, die Windows für Titelleisten nutzt (aktiviere „Akzentfarbe auf Titelleisten und Fensterrahmen anzeigen“ in den Windows-Einstellungen); ersetzt bei Aktivierung die milchige Titelleiste.",
+  darkTitleBarLabel: "Dunkle Titelleiste",
+  darkTitleBarHelp:
+    "Füllt die Titelleiste einfarbig dunkelgrau, damit sich der ziehbare Bereich von der Seite abhebt; ersetzt dabei die milchige Titelleiste.",
   pdfPreparing: "PDF wird vorbereitet…",
   pdfFailed: "PDF konnte nicht vorbereitet werden:",
   languageWelcomeTitle: "Sprache wählen",

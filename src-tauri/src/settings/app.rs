@@ -110,6 +110,20 @@ pub fn boot_script(app: &AppHandle, label: &str) -> String {
     let ai_unavailable = tauri_plugin_textus_files::ai_unavailable();
     #[cfg(not(target_os = "ios"))]
     let ai_unavailable = false;
+    // The system title bar colour for the first frame, when the setting is on.
+    // Only Windows has one to read; elsewhere this is None.
+    #[cfg(desktop)]
+    let titlebar_color = if settings
+        .get("followSystemTitleBarColor")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+    {
+        crate::commands::system_title_bar::title_bar_color()
+    } else {
+        None
+    };
+    #[cfg(not(desktop))]
+    let titlebar_color: Option<String> = None;
     let boot = json!({
         "settings": settings,
         "rev": rev,
@@ -119,6 +133,7 @@ pub fn boot_script(app: &AppHandle, label: &str) -> String {
         "newProfile": stores.settings.missing_at_load(),
         "label": label,
         "titlebarHeight": titlebar_height,
+        "titleBarColor": titlebar_color,
         "aiUnavailable": ai_unavailable,
     });
     format!(

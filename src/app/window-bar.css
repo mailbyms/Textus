@@ -78,6 +78,61 @@
   mask-image: linear-gradient(var(--ui-bg) 65%, transparent);
 }
 
+/* A solid title bar in a chosen colour (Settings): on Windows the accent
+   colour the system paints on native title bars, on macOS and Linux a fixed
+   dark charcoal. The palette is scoped to the bar's subtree - text, icons
+   and hover tints follow its ink - while menus and tooltips portal out and
+   keep the window's. The doubled :root outranks the frosted rule above and
+   the phone's fill; at most one title bar colour applies at a time. */
+:root[data-dark-title-bar] {
+  --titlebar-bg: var(--titlebar-dark-bg);
+  --titlebar-text: var(--titlebar-dark-text);
+  --titlebar-muted: var(--titlebar-dark-muted);
+  --titlebar-hover: var(--titlebar-dark-hover);
+  --titlebar-divider: var(--titlebar-dark-divider);
+}
+
+:root:root:is([data-system-title-bar], [data-dark-title-bar]) .window-bar {
+  --ui-text: var(--titlebar-text);
+  --ui-muted: var(--titlebar-muted);
+  --ui-accent: var(--titlebar-text);
+  --ui-hover: var(--titlebar-hover);
+  --ui-border: var(--titlebar-divider);
+  background: var(--titlebar-bg);
+  box-shadow: inset 0 -1px 0 var(--titlebar-divider);
+}
+
+/* Its controls keep full strength at rest rather than the muted chrome look. */
+:root:root:is([data-system-title-bar], [data-dark-title-bar])
+  .window-bar
+  :is(
+    .window-bar-toggle,
+    .window-bar-sidebar-toggle,
+    .window-menu-button,
+    .window-menu-bar-title,
+    .window-bar-lock,
+    .window-caption-button
+  ) {
+  opacity: 1;
+}
+
+/* The sidebar's copy of its own fill runs up through the bar: paint it the
+   bar's colour, without the sidebar's edge cutting the strip in two. */
+:root:root:is([data-system-title-bar], [data-dark-title-bar])
+  .window-bar::before {
+  background: var(--titlebar-bg);
+  border-right-color: transparent;
+  /* Carries the bar's hairline across the sidebar-out width too. */
+  border-bottom: 1px solid var(--titlebar-divider);
+}
+
+/* The glass layers belong to the frosted bar; an opaque coloured one hides
+   them and never blurs what scrolls beneath. */
+:root:root:is([data-system-title-bar], [data-dark-title-bar])
+  .window-bar-glass {
+  display: none;
+}
+
 /* Where the app owns the frame, the menu button and caption buttons sit
    flush to the edges. The height stays: other bars clear it with fixed
    offsets. */

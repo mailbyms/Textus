@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLatest } from "../utils/hooks/useLatest";
-import { themes } from "../platform/ipc";
+import { systemIpc, themes } from "../platform/ipc";
 import { readBoot } from "../storage/boot";
 import {
   getUiState,
@@ -18,7 +18,12 @@ import { BUILTIN_CONTENT_THEMES } from "./builtin-themes";
 import { bundledThemeCss } from "./bundled-themes";
 import { applyThemeChrome, clearThemeChrome } from "./theme-chrome";
 import { adaptTyporaCss, namedSystemFonts } from "./typora-compat";
-import { isIOSApp } from "../platform/capabilities";
+import {
+  hasDarkTitleBar,
+  hasSystemTitleBarColor,
+  isIOSApp,
+} from "../platform/capabilities";
+import { applySystemTitleBar, systemTitleBarPalette } from "./system-title-bar";
 import { withCurrentVariables } from "./legacy-variables";
 import { withWebFonts } from "./web-fonts";
 
@@ -103,12 +108,50 @@ export function useApplyAppearance(
     }
   }, [settings.theme]);
 
+  const useSystemTitleBar =
+    hasSystemTitleBarColor && settings.followSystemTitleBarColor;
+  const useDarkTitleBar = hasDarkTitleBar && settings.darkTitleBar;
+  const useSolidTitleBar = useSystemTitleBar || useDarkTitleBar;
+
   useEffect(() => {
     const root = document.documentElement;
-    if (settings.frostedTitleBar)
+    if (settings.frostedTitleBar && !useSolidTitleBar)
       root.setAttribute("data-frosted-title-bar", "");
     else root.removeAttribute("data-frosted-title-bar");
-  }, [settings.frostedTitleBar]);
+  }, [settings.frostedTitleBar, useSolidTitleBar]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (useDarkTitleBar) root.setAttribute("data-dark-title-bar", "");
+    else root.removeAttribute("data-dark-title-bar");
+  }, [useDarkTitleBar]);
+
+  // Re-read on focus: changing the accent colour happens in another window,
+  // and returning here is when the new title bar colour should show.
+  useEffect(() => {
+    if (!useSystemTitleBar) {
+      applySystemTitleBar(null);
+      return;
+    }
+    let live = true;
+    const refresh = () => {
+      void systemIpc.titleBarColor().then(
+        (hex) => {
+          if (live)
+            applySystemTitleBar(hex ? systemTitleBarPalette(hex) : null);
+        },
+        () => {
+          if (live) applySystemTitleBar(null);
+        },
+      );
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", refresh);
+    };
+  }, [useSystemTitleBar]);
 
   useEffect(() => {
     const root = document.documentElement;

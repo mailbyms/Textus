@@ -152,6 +152,9 @@ export const clipboardIpc = {
  *  and sending the report to be filed. */
 export const systemIpc = {
   info: () => command("system_info"),
+  /** The colour Windows paints on native title bars (`#rrggbb`), or null
+   *  when title bars aren't accent-coloured or this isn't Windows. */
+  titleBarColor: () => desktopQueryCommand("system_title_bar_color", null),
   /** The font families installed here, for the text font setting. */
   fontFamilies: () => command("system_font_families"),
   sendReport: (report: Generated.ProblemReport_Deserialize) =>

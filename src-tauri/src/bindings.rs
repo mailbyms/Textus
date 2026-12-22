@@ -103,6 +103,7 @@ fn groups() -> Vec<(&'static str, Builder<tauri::Wry>)> {
                 crate::commands::clipboard::clipboard_text,
                 crate::commands::input_source::set_roman_input,
                 crate::commands::system_info::system_info,
+                crate::commands::system_title_bar::system_title_bar_color,
                 crate::commands::fonts::system_font_families,
                 crate::commands::system_info::send_problem_report,
                 crate::menu::trigger_menu_item,

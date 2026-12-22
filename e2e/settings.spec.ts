@@ -23,6 +23,8 @@ const t = {
   autoSuggestFilenameLabel: "Suggest a filename when saving a new file",
   navTheme: "Theme",
   frostedTitleBarLabel: "Frosted title bar",
+  systemTitleBarLabel: "Follow system title bar color",
+  darkTitleBarLabel: "Dark title bar",
   settingsViewGroup: "View",
   navMarkdown: "Markdown",
   imageStorageGroupLabel: "Images",
@@ -294,6 +296,87 @@ test.describe("desktop", () => {
     );
 
     await toggle.click();
+    await expect(page.locator(".window-bar-glass")).toBeHidden();
+  });
+
+  test("the title bar can follow the system title bar colour, over the frosted one", async ({
+    page,
+  }) => {
+    test.skip(process.platform !== "win32", "Windows title bar colours");
+    await openApp(page, { settings: { language: "en" } });
+    await mockInvoke(page, { system_title_bar_color: "#0067c0" });
+    const panel = await openSettings(page);
+    await panel.getByRole("button", { name: t.navEditor }).click();
+    const frosted = panel.getByRole("checkbox", {
+      name: t.frostedTitleBarLabel,
+    });
+    const follow = panel.getByRole("checkbox", {
+      name: t.systemTitleBarLabel,
+    });
+    const bar = page.locator(".window-bar");
+
+    await expect(follow).not.toBeChecked();
+    await follow.click();
+    await expect(follow).toBeChecked();
+    await expect(bar).toHaveCSS("background-color", "rgb(0, 103, 192)");
+    await expect(page.locator(".window-bar-title")).toHaveCSS(
+      "color",
+      "rgba(255, 255, 255, 0.9)",
+    );
+    const toggle = page.locator(".window-bar-toggle");
+    await expect(toggle).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(toggle).toHaveCSS("opacity", "1");
+
+    // The two title bar choices replace each other.
+    await frosted.click();
+    await expect(frosted).toBeChecked();
+    await expect(follow).not.toBeChecked();
+    await expect(bar).not.toHaveCSS("background-color", "rgb(0, 103, 192)");
+    await expect(page.locator(".window-bar-glass")).toBeVisible();
+    await follow.click();
+    await expect(frosted).not.toBeChecked();
+    await expect(page.locator(".window-bar-glass")).toBeHidden();
+  });
+
+  test("the title bar can be dark on macOS, over the frosted one", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
+      Object.defineProperty(navigator, "userAgent", {
+        get: () =>
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36",
+      });
+    });
+    await openApp(page, { settings: { language: "en" } });
+    const panel = await openSettings(page);
+    await panel.getByRole("button", { name: t.navEditor }).click();
+    const frosted = panel.getByRole("checkbox", {
+      name: t.frostedTitleBarLabel,
+    });
+    const dark = panel.getByRole("checkbox", { name: t.darkTitleBarLabel });
+    const bar = page.locator(".window-bar");
+
+    await expect(dark).not.toBeChecked();
+    await dark.click();
+    await expect(dark).toBeChecked();
+    await expect(bar).toHaveCSS("background-color", "rgb(36, 38, 43)");
+    await expect(page.locator(".window-bar-title")).toHaveCSS(
+      "color",
+      "rgba(255, 255, 255, 0.9)",
+    );
+    const toggle = page.locator(".window-bar-toggle");
+    await expect(toggle).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(toggle).toHaveCSS("opacity", "1");
+
+    // The two title bar choices replace each other.
+    await frosted.click();
+    await expect(frosted).toBeChecked();
+    await expect(dark).not.toBeChecked();
+    await expect(bar).not.toHaveCSS("background-color", "rgb(36, 38, 43)");
+    await expect(page.locator(".window-bar-glass")).toBeVisible();
+    await dark.click();
+    await expect(frosted).not.toBeChecked();
     await expect(page.locator(".window-bar-glass")).toBeHidden();
   });
 

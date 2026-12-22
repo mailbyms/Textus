@@ -1480,6 +1480,12 @@ Habilidades ficam na pasta skills/ ao lado deste arquivo, um arquivo
   frostedTitleBarLabel: "Barra de título translúcida",
   frostedTitleBarHelp:
     "O conteúdo aparece desfocado ao rolar por baixo da barra de título.",
+  systemTitleBarLabel: "Seguir a cor da barra de título do sistema",
+  systemTitleBarHelp:
+    "Usa a cor de destaque que o Windows aplica às barras de título (ative “Mostrar a cor de destaque nas barras de título e nas bordas das janelas” nas Configurações do Windows); substitui a barra translúcida enquanto ativado.",
+  darkTitleBarLabel: "Barra de título escura",
+  darkTitleBarHelp:
+    "Preenche a barra de título com cinza-carvão sólido para destacar a área de arrastar da página; substitui a barra translúcida enquanto ativada.",
   pdfPreparing: "Preparando o PDF…",
   pdfFailed: "Não foi possível preparar o PDF:",
   languageWelcomeTitle: "Escolha seu idioma",

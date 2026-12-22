@@ -16,6 +16,8 @@ const mock = vi.hoisted(() => ({
   settings: {
     theme: "system",
     frostedTitleBar: false,
+    followSystemTitleBarColor: false,
+    darkTitleBar: false,
     themeId: "user-test",
     userThemes: [{ id: "user-test", name: "Test", hasDark: false }],
     creations: [{ kind: "theme", id: "user-test", name: "Test", at: 1 }],
@@ -31,6 +33,11 @@ vi.mock("../../theme/builtin-themes", () => ({
 vi.mock("../../platform/ipc", () => ({
   fs: { openCssFileDialog: vi.fn() },
   themes: { deleteTheme: vi.fn(), saveThemeCss: vi.fn() },
+}));
+vi.mock("../../platform/capabilities", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../platform/capabilities")>()),
+  hasSystemTitleBarColor: true,
+  hasDarkTitleBar: true,
 }));
 vi.mock("./theme-gallery", () => ({
   AvailableThemes: () => <p>available</p>,
@@ -57,7 +64,37 @@ describe("theme settings", () => {
     });
     expect(toggle).not.toBeChecked();
     fireEvent.click(toggle);
-    expect(mock.setSettings).toHaveBeenCalledWith({ frostedTitleBar: true });
+    expect(mock.setSettings).toHaveBeenCalledWith({
+      frostedTitleBar: true,
+      followSystemTitleBarColor: false,
+      darkTitleBar: false,
+    });
+  });
+  it("offers following the system title bar colour, replacing the frosted one", () => {
+    render(<ThemeSection t={resolveStrings("en")} onMore={() => {}} />);
+    const toggle = screen.getByRole("checkbox", {
+      name: resolveStrings("en").systemTitleBarLabel,
+    });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(mock.setSettings).toHaveBeenCalledWith({
+      followSystemTitleBarColor: true,
+      frostedTitleBar: false,
+      darkTitleBar: false,
+    });
+  });
+  it("offers a dark title bar where there's no system colour, replacing the frosted one", () => {
+    render(<ThemeSection t={resolveStrings("en")} onMore={() => {}} />);
+    const toggle = screen.getByRole("checkbox", {
+      name: resolveStrings("en").darkTitleBarLabel,
+    });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(mock.setSettings).toHaveBeenCalledWith({
+      darkTitleBar: true,
+      frostedTitleBar: false,
+      followSystemTitleBarColor: false,
+    });
   });
   it("leaves getting and editing themes to Extensions", () => {
     const t = resolveStrings("en");

@@ -94,6 +94,14 @@
   /* Behind a picture or diagram in the viewer: darker than a dialog's veil,
      so the document doesn't read as its surroundings. */
   --ui-overlay-strong: rgb(0 0 0 / 60%);
+  /* The dark title bar (Settings › Editor & Appearance on macOS and Linux):
+     a solid charcoal strip with light ink, so the draggable bar stands
+     apart from the page; replaces the frosted bar while on. */
+  --titlebar-dark-bg: #24262b;
+  --titlebar-dark-text: #fff;
+  --titlebar-dark-muted: rgb(255 255 255 / 90%);
+  --titlebar-dark-hover: rgb(255 255 255 / 18%);
+  --titlebar-dark-divider: rgb(255 255 255 / 14%);
   --shadow-popover: 0 4px 16px rgb(20 27 40 / 10%);
   --shadow-dialog: 0 16px 48px rgb(20 27 40 / 16%);
   /* A phone sheet's edge over the page, a drawer's over the editor. */

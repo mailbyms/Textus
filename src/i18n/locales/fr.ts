@@ -1521,6 +1521,12 @@ utiliser une.
   frostedTitleBarLabel: "Barre de titre translucide",
   frostedTitleBarHelp:
     "Le contenu apparaît flouté lorsqu’il défile sous la barre de titre.",
+  systemTitleBarLabel: "Suivre la couleur de la barre de titre du système",
+  systemTitleBarHelp:
+    "Utilise la couleur d’accent que Windows applique aux barres de titre (activez « Afficher la couleur d’accentuation dans les barres de titre et les bordures de fenêtre » dans les paramètres Windows) ; remplace la barre translucide lorsqu’elle est activée.",
+  darkTitleBarLabel: "Barre de titre sombre",
+  darkTitleBarHelp:
+    "Remplit la barre de titre d’un gris anthracite uni pour détacher la zone déplaçable de la page ; remplace l’effet translucide lorsqu’elle est activée.",
   pdfPreparing: "Préparation du PDF…",
   pdfFailed: "Impossible de préparer le PDF\u00a0:",
   languageWelcomeTitle: "Choisissez votre langue",

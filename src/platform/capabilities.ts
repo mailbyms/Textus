@@ -1,4 +1,10 @@
-import { isDesktop, isIOSPlatform, isLinuxPlatform, isMacPlatform } from "./os";
+import {
+  isDesktop,
+  isIOSPlatform,
+  isLinuxPlatform,
+  isMacPlatform,
+  isWindowsPlatform,
+} from "./os";
 import { readBoot } from "../storage/boot";
 
 /**
@@ -19,6 +25,18 @@ export const hasAppMenu = isDesktopApp;
 
 /** The menu bar is the OS's own (macOS), so it gets UI-language labels sent. */
 export const hasNativeMenuBar = isDesktopApp && isMacPlatform();
+
+/** Windows 10/11 lets the user colour native title bars with the accent
+ *  colour; the app can read that colour to follow it. macOS has no such
+ *  setting - its title bars follow the appearance and take wallpaper tint,
+ *  which the default bar already follows - and Linux desktops have no one
+ *  place to ask. */
+export const hasSystemTitleBarColor = isDesktopApp && isWindowsPlatform();
+
+/** Desktops with no user-chosen title bar colour to follow (macOS tints the
+ *  bar with the appearance and wallpaper, Linux desktops have no one place
+ *  to ask) can pin the bar to a fixed dark colour instead. */
+export const hasDarkTitleBar = isDesktopApp && !isWindowsPlatform();
 
 /** Web page tabs as a native webview over the tab. GTK can't place a second
  *  webview, so Linux keeps the framed page. */

@@ -11,13 +11,17 @@ const CHROME = ":root { --ui-subtle: rgb(10, 20, 30) !important; }";
 
 function boot(
   settings: Record<string, unknown>,
-  themeCss: { light: string; dark: string | null },
+  themeCss: { light: string; dark: string | null } | null,
   uiState: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {},
 ) {
   new Function(BOOT_JS)();
   (
     window as unknown as { __textusBoot: (b: unknown, c: unknown) => void }
-  ).__textusBoot({ rev: 1, label: "main", uiState, settings }, themeCss);
+  ).__textusBoot(
+    { rev: 1, label: "main", uiState, settings, ...extra },
+    themeCss,
+  );
 }
 
 const text = (id: string) => document.getElementById(id)?.textContent ?? null;
@@ -39,7 +43,18 @@ const remembered = (overrides: object = {}) => ({
 
 beforeEach(() => {
   document.head.replaceChildren();
-  document.documentElement.removeAttribute("data-theme");
+  const root = document.documentElement;
+  root.removeAttribute("data-theme");
+  root.removeAttribute("data-system-title-bar");
+  root.removeAttribute("data-dark-title-bar");
+  for (const name of [
+    "--titlebar-bg",
+    "--titlebar-text",
+    "--titlebar-muted",
+    "--titlebar-hover",
+    "--titlebar-divider",
+  ])
+    root.style.removeProperty(name);
 });
 
 describe("the boot script and an imported theme", () => {
@@ -58,6 +73,35 @@ describe("the boot script and an imported theme", () => {
   it("puts the chrome colours it remembers for this theme on the first frame", () => {
     boot(mine("light", false), { light: THEME_CSS, dark: null }, remembered());
     expect(text("textus-imported-chrome")).toBe(CHROME);
+  });
+
+  it("puts the system title bar colour on the first frame when Windows has one", () => {
+    boot(
+      { theme: "light", themeId: "default" },
+      null,
+      {},
+      {
+        titleBarColor: "#0067c0",
+      },
+    );
+    const root = document.documentElement;
+    expect(root.getAttribute("data-system-title-bar")).toBe("");
+    expect(root.style.getPropertyValue("--titlebar-bg")).toBe(
+      "rgb(0, 103, 192)",
+    );
+    expect(root.style.getPropertyValue("--titlebar-text")).toBe(
+      "rgb(255, 255, 255)",
+    );
+    expect(root.style.getPropertyValue("--titlebar-hover")).toBe(
+      "rgb(255 255 255 / 18%)",
+    );
+  });
+
+  it("marks the dark title bar on the first frame where it's chosen", () => {
+    boot({ theme: "light", themeId: "default", darkTitleBar: true }, null);
+    const root = document.documentElement;
+    expect(root.getAttribute("data-dark-title-bar")).toBe("");
+    expect(root.hasAttribute("data-system-title-bar")).toBe(false);
   });
 
   it.each([

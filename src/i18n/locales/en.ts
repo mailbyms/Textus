@@ -1458,6 +1458,12 @@ type /name in a conversation to use one.
   frostedTitleBarLabel: "Frosted title bar",
   frostedTitleBarHelp:
     "Let the document show through, blurred, as it scrolls under the title bar.",
+  systemTitleBarLabel: "Follow system title bar color",
+  systemTitleBarHelp:
+    "Use the accent color Windows paints on window title bars (turn on “Show accent color on title bars and window borders” in Windows Settings); replaces the frosted bar while on.",
+  darkTitleBarLabel: "Dark title bar",
+  darkTitleBarHelp:
+    "Fill the title bar with solid charcoal so the draggable strip stands apart from the page; replaces the frosted bar while on.",
   pdfPreparing: "Preparing PDF…",
   pdfFailed: "Could not prepare the PDF:",
   languageWelcomeTitle: "Choose your language",

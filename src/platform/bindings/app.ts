@@ -101,6 +101,11 @@ export const commands = {
 	 */
 	set_roman_input: (on: boolean) => __TAURI_INVOKE<void>("set_roman_input", { on }),
 	system_info: () => __TAURI_INVOKE<SystemInfo>("system_info"),
+	/**
+	 *  The command: the colour the title bar should take, or null to keep the
+	 *  theme's own bar.
+	 */
+	system_title_bar_color: () => __TAURI_INVOKE<string | null>("system_title_bar_color"),
 	system_font_families: () => __TAURI_INVOKE<string[]>("system_font_families"),
 	/**
 	 *  Files `report`. "LIMIT" when this computer has sent its share today;
