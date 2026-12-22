@@ -1,0 +1,95 @@
+import { expect, test, type Page } from "@playwright/test";
+import { emit, openApp } from "./helpers";
+
+const filler = Array(30).fill("A paragraph of the note.").join("\n\n");
+
+const DOC = `# Alpha
+
+First note.
+
+## Part one
+
+${filler}
+
+## Part two
+
+${filler}`;
+
+const title = ".window-bar-title-text";
+const panelName = "Outline";
+const editor = '[data-active-tab="true"] .ProseMirror';
+
+async function open(page: Page) {
+  await page.addInitScript(
+    (files) => {
+      (window as unknown as { __devFs: unknown }).__devFs = files;
+    },
+    { "/work/notes/a.md": DOC },
+  );
+  await openApp(page, { settings: { language: "en" } });
+  await emit(page, "menu-open-recent", "/work/notes/a.md");
+  await expect(page.locator(`${editor} h1`)).toContainText("Alpha");
+}
+
+test("clicking the filename opens the outline under it", async ({ page }) => {
+  await open(page);
+  const button = page.locator(title);
+  const panel = page.getByRole("dialog", { name: panelName });
+  await expect(panel).toHaveCount(0);
+
+  await button.click();
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("treeitem", { name: "Alpha" })).toBeFocused();
+
+  // Directly below the filename, centred on it.
+  const anchor = (await button.boundingBox())!;
+  const box = (await panel.boundingBox())!;
+  expect(box.y - (anchor.y + anchor.height)).toBeGreaterThanOrEqual(0);
+  expect(box.y - (anchor.y + anchor.height)).toBeLessThan(10);
+  expect(
+    Math.abs(box.x + box.width / 2 - (anchor.x + anchor.width / 2)),
+  ).toBeLessThan(1.5);
+
+  // Clicking it again closes it; Escape does the same and gives the focus back.
+  await button.click();
+  await expect(panel).toHaveCount(0);
+  await button.click();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  // From the keyboard it opens the same way, with the tree ready to walk.
+  await page.keyboard.press("Enter");
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("treeitem", { name: "Alpha" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(panel.getByRole("treeitem", { name: "Part one" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
+test("a heading in the filename's outline scrolls there and closes it", async ({
+  page,
+}) => {
+  await open(page);
+  const button = page.locator(title);
+  await button.click();
+  const panel = page.getByRole("dialog", { name: panelName });
+  await panel.getByRole("treeitem", { name: "Part two" }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(button).toBeFocused();
+  await expect(
+    page.locator(`${editor} h2`, { hasText: "Part two" }),
+  ).toBeInViewport();
+});
+
+test("an outside click closes the filename's outline", async ({ page }) => {
+  await open(page);
+  await page.locator(title).click();
+  const panel = page.getByRole("dialog", { name: panelName });
+  await expect(panel).toBeVisible();
+  await page.locator(editor).click({ position: { x: 20, y: 40 } });
+  await expect(panel).toHaveCount(0);
+});

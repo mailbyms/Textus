@@ -3,6 +3,9 @@ import { scaledPx } from "./chrome-scale";
 /** How close a popup comes to the window's edge, in interface pixels. */
 export const EDGE = 8;
 
+/** The space a popup keeps from what opened it, in interface pixels. */
+export const GAP = 6;
+
 /** `left` moved so a box `width` wide stays inside the window. */
 export function clampLeft(
   left: number,

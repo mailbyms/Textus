@@ -15,6 +15,8 @@ interface OutlineProps {
   content: string;
   /** The tab whose document it lists, which scrolls to a row's heading. */
   tabId: string;
+  /** Called after a heading row is chosen, e.g. to close a popover. */
+  onNavigate?: () => void;
 }
 
 // A long document's headings out of sight are placeholders, in their place.
@@ -50,12 +52,13 @@ export function headingLabel(text: string): string {
     .replace(/([*_])(?=\S)(.+?)(?<=\S)\1/g, "$2");
 }
 
-export function Outline({ content, tabId }: OutlineProps) {
+export function Outline({ content, tabId, onNavigate }: OutlineProps) {
   const { t } = useSettings();
   // The editor scrolls there as every jump does (revealPosition).
   const goTo = (index: number) => {
     noteJump();
     setTabJump(tabId, { kind: "outline", index }, true);
+    onNavigate?.();
   };
   const headings = useMemo(() => {
     // Collapse is keyed by level + text + repeat, not index, so a new heading

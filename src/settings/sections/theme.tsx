@@ -12,13 +12,10 @@ import { ornamentRules } from "../../theme/theme-export";
 import { basename } from "../../utils/path";
 import { showMessage } from "../../ui/app-dialog";
 import { exportDoc, fs, themes } from "../../platform/ipc";
-import {
-  hasDarkTitleBar,
-  hasSystemTitleBarColor,
-} from "../../platform/capabilities";
+import { TitleBarOptions } from "./title-bar-options";
 import { useLatest } from "../../utils/hooks/useLatest";
 import { Select } from "../../ui/Select";
-import { LinkRow, RowHelp, SettingRow, ToggleRow } from "./controls";
+import { LinkRow, RowHelp, SettingRow } from "./controls";
 import {
   AvailableThemes,
   galleryUpdates,
@@ -199,12 +196,6 @@ export function ThemeSection({
   const isUserThemeSelected = settings.userThemes.some(
     (th) => th.id === settings.themeId,
   );
-  // A solid title bar replaces the frosted one; the platform picks which
-  // solid choice it offers (system colour on Windows, dark elsewhere).
-  const solidTitleBar =
-    (hasSystemTitleBarColor && settings.followSystemTitleBarColor) ||
-    (hasDarkTitleBar && settings.darkTitleBar);
-
   return (
     <>
       {error && (
@@ -242,60 +233,7 @@ export function ThemeSection({
         </div>
       </SettingRow>
 
-      <ToggleRow
-        label={t.frostedTitleBarLabel}
-        help={t.frostedTitleBarHelp}
-        checked={settings.frostedTitleBar && !solidTitleBar}
-        onChange={(on) =>
-          setSettings(
-            on
-              ? {
-                  frostedTitleBar: true,
-                  followSystemTitleBarColor: false,
-                  darkTitleBar: false,
-                }
-              : { frostedTitleBar: false },
-          )
-        }
-      />
-
-      {hasSystemTitleBarColor && (
-        <ToggleRow
-          label={t.systemTitleBarLabel}
-          help={t.systemTitleBarHelp}
-          checked={settings.followSystemTitleBarColor}
-          onChange={(on) =>
-            setSettings(
-              on
-                ? {
-                    followSystemTitleBarColor: true,
-                    frostedTitleBar: false,
-                    darkTitleBar: false,
-                  }
-                : { followSystemTitleBarColor: false },
-            )
-          }
-        />
-      )}
-
-      {hasDarkTitleBar && (
-        <ToggleRow
-          label={t.darkTitleBarLabel}
-          help={t.darkTitleBarHelp}
-          checked={settings.darkTitleBar}
-          onChange={(on) =>
-            setSettings(
-              on
-                ? {
-                    darkTitleBar: true,
-                    frostedTitleBar: false,
-                    followSystemTitleBarColor: false,
-                  }
-                : { darkTitleBar: false },
-            )
-          }
-        />
-      )}
+      <TitleBarOptions settings={settings} setSettings={setSettings} t={t} />
 
       <SettingRow label={t.contentThemeLabel}>
         <Select

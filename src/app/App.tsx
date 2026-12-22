@@ -126,6 +126,8 @@ function App() {
         <WindowBar
           menuChecks={menuChecks}
           title={activeTitle}
+          content={activeTab.content}
+          tabId={activeTab.id}
           dirty={activeDirty}
           largeDoc={featuresPaused}
           words={wordCount.words}

@@ -1,0 +1,33 @@
+/* The filename's outline: the sidebar's tree in a popover hanging under the
+   title. Fixed to the window, above the bar and the page, with its own
+   scroll for a long document. */
+.title-outline {
+  position: fixed;
+  z-index: var(--z-popover);
+  width: min(320px, calc(100vw - 16px));
+  max-height: min(420px, calc(100vh - var(--window-bar-height) - 24px));
+  overflow-y: auto;
+  padding: var(--space-1);
+  transform-origin: var(--transform-origin, top center);
+  animation: motion-pop-in var(--dur-base) var(--ease-out);
+}
+
+.title-outline[data-state="closing"] {
+  animation: motion-pop-out var(--dur-fast) var(--ease-in) forwards;
+}
+
+/* A focus on the panel itself only stands in when there are no headings;
+   the rows carry the visible focus ring. */
+.title-outline:focus {
+  outline: none;
+}
+
+/* The sidebar's tree fills its panel so a right-click below the last row
+   reaches it; here the popover's height follows its rows until it caps. */
+.title-outline .outline-tree {
+  min-height: 0;
+}
+
+:root[data-window-chrome="mobile"] .title-outline {
+  max-height: min(420px, calc(100vh - var(--mobile-top) - 24px));
+}

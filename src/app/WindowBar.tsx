@@ -16,6 +16,7 @@ import { PageSwitch } from "../mobile/PageSwitch";
 import { usePageSwipe } from "../mobile/usePageSwipe";
 import { lazyModule } from "../lazy/lazy-module";
 import { lazyComponent } from "../lazy/lazy-component";
+import { TitleOutline } from "./TitleOutline";
 import {
   statusItemsSnapshot,
   subscribeStatusItems,
@@ -36,6 +37,8 @@ const PluginStatusItems = lazyComponent(
 export function WindowBar({
   menuChecks,
   title,
+  content,
+  tabId,
   dirty,
   largeDoc,
   words,
@@ -50,6 +53,9 @@ export function WindowBar({
 }: {
   menuChecks: MenuChecks;
   title: string;
+  /** The document in front, whose outline the filename opens. */
+  content: string;
+  tabId: string;
   dirty: boolean;
   largeDoc: boolean;
   words: number;
@@ -138,7 +144,7 @@ export function WindowBar({
               />
             </Tooltip>
           )}
-          <span className="window-bar-title-text">{title}</span>
+          <TitleOutline title={title} content={content} tabId={tabId} />
           {menuChecks.readOnly && (
             <Tooltip text={t.readOnlyLock}>
               <button

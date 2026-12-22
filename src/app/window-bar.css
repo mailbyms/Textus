@@ -211,10 +211,33 @@
   white-space: nowrap;
 }
 
+/* The filename opens the outline below it; until clicked it reads as the
+   plain title, taking its click (and drag) without shifting the row. */
 .window-bar-title-text {
   min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border: 0;
+  border-radius: var(--shape-s);
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: default;
+  transition:
+    background var(--dur-instant) var(--ease-standard),
+    color var(--dur-instant) var(--ease-standard);
+}
+
+.window-bar-title-text:is(:hover, [aria-expanded="true"]) {
+  background: var(--ui-hover);
+  color: var(--ui-text);
 }
 
 /* A read-only document's padlock: quiet, and the one part of the title

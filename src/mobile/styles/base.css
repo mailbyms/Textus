@@ -52,6 +52,21 @@
   background: var(--ui-bg);
 }
 
+/* A finger gets the whole bar's height on the filename's outline button;
+   a tap leaves no hover tint behind. */
+:root[data-window-chrome="mobile"] .window-bar-title-text {
+  min-height: var(--mobile-bar);
+  padding: 0 6px;
+  margin: 0 -6px;
+  line-height: var(--mobile-bar);
+}
+
+:root[data-window-chrome="mobile"]
+  .window-bar-title-text:is(:hover, [aria-expanded="true"]) {
+  background: none;
+  color: inherit;
+}
+
 :root[data-window-chrome="mobile"] .window-menu-button,
 :root[data-window-chrome="mobile"] .window-bar-toggle {
   width: 44px;
