@@ -19,14 +19,14 @@ const title = ".window-bar-title-text";
 const panelName = "Outline";
 const editor = '[data-active-tab="true"] .ProseMirror';
 
-async function open(page: Page) {
+async function open(page: Page, settings: Record<string, unknown> = {}) {
   await page.addInitScript(
     (files) => {
       (window as unknown as { __devFs: unknown }).__devFs = files;
     },
     { "/work/notes/a.md": DOC },
   );
-  await openApp(page, { settings: { language: "en" } });
+  await openApp(page, { settings: { language: "en", ...settings } });
   await emit(page, "menu-open-recent", "/work/notes/a.md");
   await expect(page.locator(`${editor} h1`)).toContainText("Alpha");
 }
@@ -103,6 +103,25 @@ test("hovering the filename keeps it whole and in place", async ({ page }) => {
   expect(hovered.x).toBeCloseTo(rest.x, 1);
   expect(hovered.width).toBeCloseTo(rest.width, 1);
   expect(Math.abs(hovered.offset)).toBeLessThan(1);
+});
+
+test("the title keeps its place on hover with the menu bar", async ({
+  page,
+}) => {
+  await open(page, { menuBarShown: true });
+  await expect(page.locator(".window-menu-bar")).toBeVisible();
+  const button = page.locator(title);
+  const rest = (await button.boundingBox())!;
+  await page.mouse.move(rest.x + rest.width / 2, rest.y + rest.height / 2);
+  await page.waitForTimeout(300);
+  expect(await button.evaluate((el) => el.matches(":hover"))).toBe(true);
+  const hovered = (await button.boundingBox())!;
+  expect(hovered.x).toBeCloseTo(rest.x, 1);
+  expect(hovered.y).toBeCloseTo(rest.y, 1);
+  await page.mouse.move(10, 300);
+  await page.waitForTimeout(300);
+  const after = (await button.boundingBox())!;
+  expect(after.x).toBeCloseTo(rest.x, 1);
 });
 
 test("a heading in the filename's outline scrolls there and closes it", async ({

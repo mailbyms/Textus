@@ -282,8 +282,13 @@
   color: var(--ui-text);
 }
 
-/* Bounded so it never slides under the app-drawn caption buttons. */
-:root[data-window-chrome="app"] .window-bar-title {
+/* Bounded so it never slides under the app-drawn caption buttons. With the
+   menu row the title is a flex slot that already ends before the status, so
+   the cap stays off: clamping its width fed the measured room back into the
+   slot, and every hover transition made the name jump sideways. */
+:root[data-window-chrome="app"]
+  .window-bar:not(:has(> .window-menu-bar))
+  .window-bar-title {
   max-width: min(
     max(0px, calc(100% - 300px)),
     var(--window-bar-title-room, 100%)

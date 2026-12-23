@@ -64,14 +64,18 @@ export function useTitleRoom() {
       subtree: true,
       characterData: true,
     });
-    // The title slides with the sidebar and the AI panel.
-    title.addEventListener("transitionend", measure);
+    // The title slides with the sidebar and the AI panel. A transition on a
+    // button inside it bubbles here too, and cannot have moved the title.
+    const onTransitionEnd = (e: TransitionEvent) => {
+      if (e.target === title) measure();
+    };
+    title.addEventListener("transitionend", onTransitionEnd);
     window.addEventListener("resize", measure);
     return () => {
       cancelAnimationFrame(frame);
       resized.disconnect();
       changed.disconnect();
-      title.removeEventListener("transitionend", measure);
+      title.removeEventListener("transitionend", onTransitionEnd);
       window.removeEventListener("resize", measure);
     };
   }, []);
