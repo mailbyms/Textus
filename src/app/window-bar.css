@@ -212,17 +212,20 @@
 }
 
 /* The filename opens the outline below it; until clicked it reads as the
-   plain title, taking its click (and drag) without shifting the row. */
+   plain title, taking its click (and drag) without shifting the row. A down
+   chevron leads it, the row's hint that the name opens something. */
 .window-bar-title-text {
   /* Padding widens the hover target, negative margins cancel it in the row.
      Content-box keeps that padding outside the 100% max-width, or the button
      is 12px narrower than its text: the name clips with an ellipsis and the
      hover fill sits left of it. */
   box-sizing: content-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
   padding: 2px 6px;
   margin: -2px -6px;
   border: 0;
@@ -231,13 +234,31 @@
   color: inherit;
   font: inherit;
   line-height: inherit;
-  text-align: left;
   white-space: nowrap;
   pointer-events: auto;
   cursor: default;
   transition:
     background var(--dur-instant) var(--ease-standard),
     color var(--dur-instant) var(--ease-standard);
+}
+
+.window-bar-title-chevron {
+  flex-shrink: 0;
+  opacity: 0.7;
+  transform: rotate(90deg);
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+.window-bar-title-text[aria-expanded="true"] .window-bar-title-chevron {
+  transform: rotate(270deg);
+}
+
+.window-bar-title-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
 }
 
 .window-bar-title-text:is(:hover, [aria-expanded="true"]) {

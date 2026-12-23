@@ -13,6 +13,7 @@ import {
 import { createPortal } from "react-dom";
 import { useSettings } from "../prefs/SettingsContext";
 import { Outline } from "../sidebar/Outline";
+import { ChevronIcon } from "../ui/icons";
 import { isDesktopApp } from "../platform/capabilities";
 import { thisWindow } from "../platform/this-window";
 import { scaledPx } from "../ui/chrome-scale";
@@ -57,7 +58,8 @@ export function TitleOutline({ title, content, tabId }: TitleOutlineProps) {
         onClick={outline.toggle}
         onPointerDown={outline.startDrag}
       >
-        {title}
+        <ChevronIcon className="window-bar-title-chevron" />
+        <span className="window-bar-title-label">{title}</span>
       </button>
       <Presence show={outline.open} exitMs={120}>
         {outline.open && (

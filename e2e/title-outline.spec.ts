@@ -90,6 +90,12 @@ test("hovering the filename keeps it whole and in place", async ({ page }) => {
   const rest = await layout();
   expect(rest.clipped).toBe(false);
   expect(Math.abs(rest.offset)).toBeLessThan(1);
+  // A down chevron leads the name, the hint that it opens the outline.
+  const chevron = (await page
+    .locator(".window-bar-title-chevron")
+    .boundingBox())!;
+  const label = (await page.locator(".window-bar-title-label").boundingBox())!;
+  expect(chevron.x + chevron.width).toBeLessThanOrEqual(label.x);
   const box = (await button.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(200);
