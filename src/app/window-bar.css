@@ -214,6 +214,11 @@
 /* The filename opens the outline below it; until clicked it reads as the
    plain title, taking its click (and drag) without shifting the row. */
 .window-bar-title-text {
+  /* Padding widens the hover target, negative margins cancel it in the row.
+     Content-box keeps that padding outside the 100% max-width, or the button
+     is 12px narrower than its text: the name clips with an ellipsis and the
+     hover fill sits left of it. */
+  box-sizing: content-box;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;

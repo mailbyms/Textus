@@ -70,6 +70,35 @@ test("clicking the filename opens the outline under it", async ({ page }) => {
   await expect(button).toBeFocused();
 });
 
+test("hovering the filename keeps it whole and in place", async ({ page }) => {
+  await open(page);
+  const button = page.locator(title);
+  const layout = () =>
+    button.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const text = range.getBoundingClientRect();
+      return {
+        x: box.x,
+        width: box.width,
+        clipped: el.scrollWidth > el.clientWidth,
+        // The hover fill is the button: it must centre on the name.
+        offset: text.x + text.width / 2 - (box.x + box.width / 2),
+      };
+    });
+  const rest = await layout();
+  expect(rest.clipped).toBe(false);
+  expect(Math.abs(rest.offset)).toBeLessThan(1);
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(200);
+  const hovered = await layout();
+  expect(hovered.x).toBeCloseTo(rest.x, 1);
+  expect(hovered.width).toBeCloseTo(rest.width, 1);
+  expect(Math.abs(hovered.offset)).toBeLessThan(1);
+});
+
 test("a heading in the filename's outline scrolls there and closes it", async ({
   page,
 }) => {
