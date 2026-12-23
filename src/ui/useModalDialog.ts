@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { usePhoneLayout } from "./usePhoneLayout";
+import { quietFocus } from "./quiet-focus";
 import { usePresenceState } from "./usePresence";
 import { isImeKeydown } from "../utils/ime";
 
@@ -59,12 +60,7 @@ export function useModalDialog(
     // ring; the first key pressed brings it back.
     const quiet =
       target === document.activeElement && !target.matches("input, textarea");
-    const speak = () => target.removeAttribute("data-quiet-focus");
-    if (quiet) {
-      target.setAttribute("data-quiet-focus", "");
-      window.addEventListener("keydown", speak, { capture: true, once: true });
-      target.addEventListener("blur", speak, { once: true });
-    }
+    const stopQuiet = quiet ? quietFocus(target) : null;
     // A control removed under the focus drops it to <body>, outside the dialog.
     // A key arriving there belongs to the innermost open dialog, which takes the
     // focus back.
@@ -85,9 +81,7 @@ export function useModalDialog(
     return () => {
       window.removeEventListener("keydown", strayKey, { capture: true });
       openDialogs.splice(openDialogs.indexOf(dialog), 1);
-      window.removeEventListener("keydown", speak, { capture: true });
-      target.removeEventListener("blur", speak);
-      speak();
+      stopQuiet?.();
       if (!(previous instanceof HTMLElement) || !previous.isConnected) return;
       // On a phone, refocusing the editor brings the keyboard back up, which only
       // the caller knows is wanted.

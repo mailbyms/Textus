@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
@@ -19,6 +20,7 @@ import { thisWindow } from "../platform/this-window";
 import { scaledPx } from "../ui/chrome-scale";
 import { clampLeft, GAP } from "../ui/placement";
 import { trackDrag } from "../ui/pointer-drag";
+import { quietFocus } from "../ui/quiet-focus";
 import { Presence, usePresenceProps } from "../ui/usePresence";
 import { useCloseOnOutsideClick } from "../utils/hooks/useCloseOnOutsideClick";
 import { isImeKeydown } from "../utils/ime";
@@ -82,6 +84,8 @@ function useTitleOutline(tabId: string) {
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<OutlinePlace | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  // A pointer's click counts its repeats; a keyboard's Enter or Space is 0.
+  const openedByPointer = useRef(false);
   const dismiss = useCallback(() => setOpen(false), []);
   const triggerRef = useCloseOnOutsideClick<HTMLButtonElement>(
     dismiss,
@@ -98,7 +102,10 @@ function useTitleOutline(tabId: string) {
     [triggerRef],
   );
 
-  const toggle = useCallback(() => setOpen((was) => !was), []);
+  const toggle = useCallback((e: ReactMouseEvent<HTMLButtonElement>) => {
+    openedByPointer.current = e.detail > 0;
+    setOpen((was) => !was);
+  }, []);
 
   // Under the filename, centred on it, clamped inside the window.
   const placePanel = useCallback(() => {
@@ -147,7 +154,11 @@ function useTitleOutline(tabId: string) {
     const row =
       panel.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]') ??
       panel.querySelector<HTMLElement>('[role="treeitem"]');
-    (row ?? panel).focus({ preventScroll: true });
+    const target = row ?? panel;
+    target.focus({ preventScroll: true });
+    // Opened by a click, the tree starts without its ring: WebKit draws one
+    // on a script's focus regardless, and the ring is for the keyboard.
+    return openedByPointer.current ? quietFocus(target) : undefined;
   }, [open]);
 
   // Leaving the window, entering zen, or another document puts it away.

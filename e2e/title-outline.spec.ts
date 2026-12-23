@@ -59,15 +59,36 @@ test("clicking the filename opens the outline under it", async ({ page }) => {
   await expect(panel).toHaveCount(0);
   await expect(button).toBeFocused();
 
-  // From the keyboard it opens the same way, with the tree ready to walk.
+  // From the keyboard it opens the same way, with the tree ready to walk,
+  // and its ring showing because the keyboard is what opened it.
   await page.keyboard.press("Enter");
   await expect(panel).toBeVisible();
-  await expect(panel.getByRole("treeitem", { name: "Alpha" })).toBeFocused();
+  const first = panel.getByRole("treeitem", { name: "Alpha" });
+  await expect(first).toBeFocused();
+  await expect(first).not.toHaveAttribute("data-quiet-focus");
   await page.keyboard.press("ArrowDown");
   await expect(panel.getByRole("treeitem", { name: "Part one" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await expect(button).toBeFocused();
+});
+
+test("a clicked-open outline holds its ring until a key arrives", async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator(title).click();
+  const panel = page.getByRole("dialog", { name: panelName });
+  const first = panel.getByRole("treeitem", { name: "Alpha" });
+  await expect(first).toBeFocused();
+  // WebKit would draw the ring on this script focus; it stays quiet, and the
+  // first arrow brings keyboard focus with its ring to the tree.
+  await expect(first).toHaveAttribute("data-quiet-focus", "");
+  await expect(first).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("ArrowDown");
+  const second = panel.getByRole("treeitem", { name: "Part one" });
+  await expect(second).toBeFocused();
+  await expect(first).not.toHaveAttribute("data-quiet-focus");
 });
 
 test("hovering the filename keeps it whole and in place", async ({ page }) => {
