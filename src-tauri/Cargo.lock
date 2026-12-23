@@ -4736,7 +4736,7 @@ dependencies = [
 
 [[package]]
 name = "textus"
-version = "1.3.16"
+version = "1.3.17"
 dependencies = [
  "aicompat",
  "base64 0.22.1",
