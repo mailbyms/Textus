@@ -1,7 +1,6 @@
-// How a ```mermaid block becomes a picture, wherever one is drawn: by
-// Mermaid, or by Pele when the user picked it, with Mermaid behind it.
+// How a ```mermaid block becomes a picture: through Mermaid, loaded only
+// when a diagram is first drawn.
 
-import type { DiagramEngine } from "../prefs/SettingsContext";
 import { lazyModule } from "../lazy/lazy-module";
 
 export type MermaidApi = (typeof import("mermaid"))["default"];
@@ -108,81 +107,18 @@ export async function renderMermaid(
   }
 }
 
-type PeleApi = typeof import("pele/lazy");
-const peleModule = lazyModule("pele", () => import("pele/lazy"));
-
-/** Pele's lazy entry: each diagram type is a chunk fetched on first use. */
-export function loadPele(): Promise<PeleApi> {
-  return peleModule.load();
-}
-
-// Sources Pele threw on or drew nothing for go straight to Mermaid after:
-// the editor redraws after every pause in typing. Bounded, oldest out first.
-const peleRefused = new Set<string>();
-const REFUSED_LIMIT = 200;
-
-function refuse(code: string): void {
-  peleRefused.add(code);
-  if (peleRefused.size > REFUSED_LIMIT)
-    peleRefused.delete(peleRefused.values().next().value as string);
-}
-
-// A tag Mermaid draws as an HTML label, which Pele's SVG text drops. `<<`
-// opens a class-diagram annotation, not a tag.
-const HTML_LABEL =
-  /(?<!<)<(?!\/?(?:br|b|i|strong|em)\s*\/?>)\/?[a-z][a-z0-9-]*(?:\s[^<>]*)?\/?>/i;
-
-/** Whether `code` is worth giving to Pele: not already refused, and free of
- *  HTML labels and themeVariables colours, which Pele draws differently. */
-export function peleMayDraw(code: string): boolean {
-  if (peleRefused.has(code)) return false;
-  if (/themeVariables/.test(code)) return false;
-  return !HTML_LABEL.test(code);
-}
-
-// Pele's own defaults also allow tel:, which the rest of the document can't
-// carry.
-const PELE_LINK_SCHEMES = ["http", "https", "mailto"];
-const PELE_IMAGE_SCHEMES = ["http", "https"];
-
-/** Pele's SVG for `code`, or null when Pele threw or drew nothing; the source
- *  is then remembered as refused. */
-export async function drawWithPele(
-  code: string,
-  layout: { width: number; fontFamily?: string },
-): Promise<string | null> {
-  try {
-    const pele = await loadPele();
-    const { svg } = await pele.renderAsync(code, {
-      maxWidth: Math.max(320, Math.round(layout.width)),
-      // The source's own direction: Pele turns LR into TB in a narrow column,
-      // making exports depend on the window's width.
-      autoDirection: false,
-      ...(layout.fontFamily ? { fontFamily: layout.fontFamily } : {}),
-      linkSchemes: PELE_LINK_SCHEMES,
-      imageSchemes: PELE_IMAGE_SCHEMES,
-    });
-    if (svg.includes("<svg")) return svg;
-  } catch {
-    // Mermaid may still draw it.
-  }
-  refuse(code);
-  return null;
-}
-
 export interface DiagramLayout {
   /** The width to lay a diagram out at, in CSS px. */
   width: number;
   fontFamily?: string;
-  /** Mermaid's palette; Pele's colours are CSS variables and need none. */
+  /** Mermaid's palette: dark for the dark appearance, otherwise its own. */
   dark?: boolean;
 }
 
 export interface DrawnDiagram {
   svg: string;
-  /** A Pele diagram follows a theme switch through CSS; a Mermaid one, and a
-   *  chart's series colours, have to be drawn again. */
-  engine: DiagramEngine | "chart";
+  /** A chart has its own renderer; diagrams are drawn by Mermaid. */
+  engine: "mermaid" | "chart";
 }
 
 type ChartApi = typeof import("./chart/chart-svg");
@@ -207,10 +143,9 @@ export const DIAGRAM_LANGUAGES = ["mermaid", "chart"];
 
 /**
  * A drawing function for one render pass: a chart by its own renderer; a
- * diagram by Pele first when chosen and able, else Mermaid, loaded only when first needed. Throws when neither can draw.
+ * diagram by Mermaid, loaded only when first needed.
  */
 export function diagramRenderer(
-  engine: DiagramEngine,
   layout: DiagramLayout,
   configure: (mermaid: MermaidApi) => void = (mermaid) =>
     configureMermaid(mermaid, layout.width, layout.fontFamily, layout.dark),
@@ -218,10 +153,6 @@ export function diagramRenderer(
   let mermaid: Promise<MermaidApi> | null = null;
   return async (code, id, language = "mermaid") => {
     if (language === "chart") return drawChart(code, layout);
-    if (engine === "pele" && peleMayDraw(code)) {
-      const svg = await drawWithPele(code, layout);
-      if (svg) return { svg, engine: "pele" };
-    }
     mermaid ??= loadMermaid().then((api) => {
       configure(api);
       return api;
@@ -229,9 +160,4 @@ export function diagramRenderer(
     const svg = await renderMermaid(await mermaid, id, code);
     return { svg, engine: "mermaid" };
   };
-}
-
-/** Test hook: forgets which sources Pele refused. */
-export function resetPeleRefusals(): void {
-  peleRefused.clear();
 }

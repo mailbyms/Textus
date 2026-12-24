@@ -5,7 +5,7 @@ import { openApp, PHONE } from "../../helpers";
 // Runs only with TEXTUS_SHOTS_DIR set to where the PNGs go.
 
 const DIR = process.env.TEXTUS_SHOTS_DIR;
-const LANGUAGES = ["zh", "en", "ja", "de"];
+const LANGUAGES = ["zh", "en"];
 
 test.skip(!DIR, "set TEXTUS_SHOTS_DIR to take the screenshots");
 

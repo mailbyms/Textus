@@ -20,7 +20,6 @@ import {
 import { drawnPicturesByLanguage, markDrawnPictures } from "./drawn-blocks";
 import { finishExportPage } from "./export-step";
 import { appearanceIsDark } from "../editor/diagram-engine";
-import type { DiagramEngine } from "../prefs/SettingsContext";
 import {
   MAC_PAGE,
   WINDOWS_PAGE,
@@ -316,7 +315,6 @@ export async function exportViaPandoc(
   tab: DocTab,
   format: string,
   t: Strings,
-  diagramEngine: DiagramEngine,
   settings: PandocSettings,
 ): Promise<void> {
   const info = PANDOC_FORMATS[format];
@@ -364,7 +362,7 @@ export async function exportViaPandoc(
       pandocPath: pandoc,
       markdown: EMBEDS_IMAGES.has(format)
         ? await drawnBlocksToImages(
-            await diagramsToImages(text, diagramEngine),
+            await diagramsToImages(text),
             await drawnPictures(),
           )
         : text,

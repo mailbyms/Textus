@@ -25,7 +25,7 @@ Example: `autosave` (**Settings › General › Save automatically**).
    change reaches every window and `settings.json` by itself
    ([storage.md](storage.md#how-the-files-are-written)). Settings search
    reads the rows from the page, so the label is found without more work.
-4. **Its label** in all ten locales ([below](#add-a-ui-string)).
+4. **Its label** in both locales ([below](#add-a-ui-string)).
 5. **Rust**, only if the backend needs it: `read_setting(app, "field")` in
    `src-tauri/src/settings/app.rs` returns the stored JSON value. Settings
    that belong to a folder rather than the user (a plugin's values, the
@@ -74,7 +74,7 @@ the same menu in HTML, and the phone has its own.
 7. **The command palette** lists every menu item from the model, so it
    needs nothing. A command with no menu item is `registerCommand`
    (`src/app/commands.ts`).
-8. **Strings** for the label in all ten locales, and `e2e/` coverage via
+8. **Strings** for the label in both locales, and `e2e/` coverage via
    `emit(page, "menu-<id>")`.
 
 ## Add a backend command
@@ -120,15 +120,13 @@ Example: the draft commands (`src-tauri/src/commands/drafts.rs`,
 
 ## Add a UI string
 
-Every string the user sees is in all ten locale files in
-`src/i18n/locales/` (en, zh, zh-Hant, ja, ko, es, fr, de, ru, pt).
+Every string the user sees is in both locale files in
+`src/i18n/locales/` (en and zh).
 
 1. Add the key to `en.ts` beside the keys of the same feature, not at the
    end of the file. English is the source: its shape is the `Strings` type.
-2. Add the same key, translated, at the same place in the nine others.
-   `zh-Hant` follows the Taiwan vocabulary; the tone rules are in
-   [translating.md](translating.md#tone). If you don't know a language, put
-   the English text there and say so in the pull request.
+2. Add the same key, translated, at the same place in `zh.ts`. If you don't
+   know Chinese, put the English text there and say so in the pull request.
 3. The app's and the AI's names come from `src/i18n/names.ts` (`APP_NAME`,
    `AI_NAME`), in a template literal, never written out.
 4. A count is a plural object, one entry per plural category of each

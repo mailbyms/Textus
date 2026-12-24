@@ -60,10 +60,10 @@ test.describe("in English", () => {
     await box.press("ArrowUp");
     await expect(options.last()).toHaveAttribute("aria-selected", "true");
 
-    await box.fill("LAYS DIAGRAMS");
+    await box.fill("SIDE BY SIDE");
     const results = dialog.getByRole("listbox", { name: "Search results" });
     await expect(results.getByRole("option")).toHaveCount(1);
-    await expect(results.getByRole("option")).toContainText("Diagram engine");
+    await expect(results.getByRole("option")).toContainText("Editing view");
 
     await box.fill("custom css");
     // In a tab of Extensions: the search goes to the tab.

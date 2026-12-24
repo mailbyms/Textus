@@ -57,6 +57,6 @@ describe("the practice notes", () => {
     expect(withPracticeNotes(en, practiceNotes("en"))).toBe(en);
     expect(withPracticeNotes(en, practiceNotes("zh"))).toBe(en);
     const zh = withPracticeNotes("", practiceNotes("zh"));
-    expect(withPracticeNotes(zh, practiceNotes("ja"))).toBe(zh);
+    expect(withPracticeNotes(zh, practiceNotes("en"))).toBe(zh);
   });
 });

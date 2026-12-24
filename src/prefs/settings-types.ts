@@ -14,7 +14,6 @@ import {
   type DocTextSize,
   type DocLineSpacing,
   type DocLetterSpacing,
-  type DiagramEngine,
   type PandocArgsFormat,
   type ColorSwatchMode,
   type RevisionDisplay,
@@ -61,8 +60,6 @@ export interface Settings {
   enableAskAi: boolean;
   enableMath: boolean;
   enableMermaid: boolean;
-  /** Who draws ```mermaid blocks first; Mermaid draws what Pele can't. */
-  diagramEngine: DiagramEngine;
   /** Line numbers beside each code block, whose lines then scroll sideways
    *  instead of wrapping. */
   codeLineNumbers: boolean;
@@ -266,7 +263,6 @@ export const DEFAULT_SETTINGS: Settings = {
   enableAskAi: true,
   enableMath: true,
   enableMermaid: true,
-  diagramEngine: "mermaid",
   codeLineNumbers: false,
   colorSwatches: "off",
   imageStorageMode: "local",

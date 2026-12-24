@@ -5,8 +5,8 @@ import type { Settings } from "../prefs/SettingsContext";
 
 /**
  * Decorations draw only on a transaction, so settings they read (language,
- * line numbers, swatches, diagram engine) need one dispatched on change,
- * or they wait for the next keystroke.
+ * line numbers, swatches) need one dispatched on change, or they wait for the
+ * next keystroke.
  */
 export function useSettingsRedraw(run: EditorRunner, settings: Settings) {
   useEffect(() => {
@@ -18,7 +18,6 @@ export function useSettingsRedraw(run: EditorRunner, settings: Settings) {
     settings.language,
     settings.codeLineNumbers,
     settings.colorSwatches,
-    settings.diagramEngine,
     run,
   ]);
 }

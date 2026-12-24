@@ -93,7 +93,6 @@ const MANIFEST = {
   l10n: {
     en: { tab: "Hello", greeting: "Hello from the {0}" },
     zh: { tab: "你好", greeting: "来自{0}的问候" },
-    "zh-Hant": { tab: "哈囉", greeting: "來自{0}的問候" },
   },
 };
 
@@ -274,12 +273,12 @@ test("a plugin reads the document's outline, and puts a status in the window bar
 });
 
 const LANGUAGE_CASES = [
-  // Traditional Chinese has its own strings, not the Simplified ones.
+  // In the UI's language.
   {
     name: "in the UI's language",
     l10n: MANIFEST.l10n,
-    language: "zh-Hant",
-    texts: ["哈囉", "來自page的問候", "來自host的問候"],
+    language: "zh",
+    texts: ["你好", "来自page的问候", "来自host的问候"],
   },
   // With no English, another language beats showing the bare keys.
   {

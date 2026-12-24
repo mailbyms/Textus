@@ -10,19 +10,14 @@ const WIDTH = 600;
 
 let drawn = 0;
 
-/** For each block, why it can't be drawn, or null. By Mermaid itself, not
- *  the user's engine: Pele falls back to Mermaid, and an export or another
- *  app draws with Mermaid, so what Mermaid draws is drawn everywhere. */
+/** For each block, why it can't be drawn, or null. Drawn by Mermaid itself,
+ *  so what Mermaid draws is drawn in exports and other apps too. */
 export async function figureErrors(
   blocks: readonly FigureBlock[],
 ): Promise<(string | null)[]> {
   // Mermaid's settings are global: left as the editor set them, so its own
   // diagrams keep their colours.
-  const draw = diagramRenderer(
-    "mermaid",
-    { width: WIDTH, dark: false },
-    () => {},
-  );
+  const draw = diagramRenderer({ width: WIDTH, dark: false }, () => {});
   const errors: (string | null)[] = [];
   // One at a time: Mermaid lays out in the shared document.
   for (const block of blocks) {

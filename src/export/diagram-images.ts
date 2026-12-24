@@ -3,7 +3,6 @@ import {
   mermaidTheme,
   type MermaidApi,
 } from "../editor/diagram-engine";
-import type { DiagramEngine } from "../prefs/SettingsContext";
 
 // Word, OpenDocument and EPUB don't know mermaid or chart blocks, so each is
 // drawn as a PNG data URL before pandoc. One that can't be drawn keeps its
@@ -101,12 +100,8 @@ async function svgToPng(svg: string): Promise<DiagramImage> {
 
 let exportId = 0;
 
-/** The markdown with its diagrams as pictures, for a pandoc export, drawn
- *  by `engine` and by Mermaid where it can't. */
-export async function diagramsToImages(
-  markdown: string,
-  engine: DiagramEngine,
-): Promise<string> {
+/** The markdown with its diagrams as pictures, for a pandoc export. */
+export async function diagramsToImages(markdown: string): Promise<string> {
   if (!/^ {0,3}(`{3,}|~{3,})\s*(mermaid|chart)/im.test(markdown))
     return markdown;
   const fontFamily = getComputedStyle(document.body).fontFamily;
@@ -134,7 +129,6 @@ export async function diagramsToImages(
       fontFamily,
     });
   const draw = diagramRenderer(
-    engine,
     { width: MAX_WIDTH, fontFamily, dark: false },
     configure,
   );
@@ -177,8 +171,7 @@ export async function drawnBlocksToImages(
 }
 
 /** Replaces the SVG of every rendered diagram in editor `html` with what
- *  `draw` makes of its source and language. Pele's are kept: their
- *  CSS-variable colours adapt to a light page. */
+ *  `draw` makes of its source and language. */
 export async function redrawDiagrams(
   html: string,
   draw: (code: string, language: string) => Promise<string | null>,
@@ -191,7 +184,6 @@ export async function redrawDiagrams(
   for (const preview of previews) {
     const source = preview.previousElementSibling;
     if (!source?.classList.contains("mermaid-source-hidden")) continue;
-    if (preview.querySelector(":scope > svg.pele")) continue;
     const code = (source.querySelector("code") ?? source).textContent ?? "";
     const language = preview.querySelector(":scope > svg.textus-chart")
       ? "chart"
@@ -203,15 +195,14 @@ export async function redrawDiagrams(
 }
 
 /** The editor's Mermaid diagrams and charts redrawn in their light style for
- *  a PDF on white, where dark-theme lines vanish. Pele's are left as they
- *  are. */
+ *  a PDF on white, where dark-theme lines vanish. */
 export async function lightDiagrams(
   html: string,
   width: number,
   fontFamily: string,
 ): Promise<string> {
   if (!html.includes("mermaid-preview")) return html;
-  const draw = diagramRenderer("mermaid", { width, fontFamily, dark: false });
+  const draw = diagramRenderer({ width, fontFamily, dark: false });
   return redrawDiagrams(
     html,
     async (code, language) =>

@@ -93,14 +93,14 @@ describe("pickerSkills", () => {
   });
 
   it("shows a built-in by its label and hint in the UI language", () => {
-    const [first] = pickerSkills(builtins, "ja", "review");
+    const [first] = pickerSkills(builtins, "zh", "review");
     expect(first).toMatchObject({
       name: "proofread",
-      label: SKILL_TEXTS.ja.proofread.label,
+      label: SKILL_TEXTS.zh.proofread.label,
       category: "check",
     });
     // A user skill keeps its own name and description.
-    const [mine] = pickerSkills([own], "ja", "write");
+    const [mine] = pickerSkills([own], "zh", "write");
     expect(mine).toMatchObject({
       label: null,
       hint: "Apply the house style",
@@ -115,10 +115,10 @@ describe("pickerSkills", () => {
       hint: "起草或重新组织一封邮件",
     });
     // No label in the UI's language: the English one.
-    const [ja] = pickerSkills([email], "ja", "write");
-    expect(ja.label).toBe("Write an email");
-    expect(resolveSkillName("写邮件", [ja])).toBe("email");
-    expect(resolveSkillName("回信", [ja])).toBe("email");
+    const [en] = pickerSkills([email], "en", "write");
+    expect(en.label).toBe("Write an email");
+    expect(resolveSkillName("写邮件", [en])).toBe("email");
+    expect(resolveSkillName("回信", [en])).toBe("email");
   });
 
   it("adds the backend's aliases to the terms", () => {
@@ -181,8 +181,8 @@ describe("matchSkills", () => {
   });
 
   it("finds another language's word too", () => {
-    const ja = SKILL_TEXTS.ja.plugin.label;
-    expect(matchSkills(skills, ja, [])[0].name).toBe("plugin");
+    const en = SKILL_TEXTS.en.plugin.label;
+    expect(matchSkills(skills, en, [])[0].name).toBe("plugin");
   });
 
   it("breaks ties in favour of the recently used", () => {
@@ -232,7 +232,7 @@ describe("resolveSkillName", () => {
 
   it("maps an alias in any language to the canonical name", () => {
     expect(resolveSkillName(SKILL_TEXTS.zh.theme.label, skills)).toBe("theme");
-    expect(resolveSkillName(SKILL_TEXTS.ko.plugin.label, skills)).toBe(
+    expect(resolveSkillName(SKILL_TEXTS.en.plugin.label, skills)).toBe(
       "plugin",
     );
     expect(resolveSkillName("Theme", skills)).toBe("theme");

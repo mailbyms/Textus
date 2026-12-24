@@ -54,9 +54,7 @@ describe("the languages", () => {
 
   it("are all fully translated, so none ships half in English", () => {
     const complete = LANGS.filter((lang) => LOCALES[lang].complete);
-    expect(complete.sort()).toEqual(
-      ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "zh", "zh-Hant"].sort(),
-    );
+    expect(complete.sort()).toEqual(["en", "zh"].sort());
   });
 
   it("fall back to English for an unknown code - a newer build's", () => {
@@ -65,10 +63,10 @@ describe("the languages", () => {
 
   it("load on first use, each in its own chunk", async () => {
     expect(localeLoaded("en")).toBe(true);
-    await loadLocale("ko");
-    expect(localeLoaded("ko")).toBe(true);
-    expect(resolveStrings("ko").textusAiClosePanel).toBe(
-      LOCALES.ko.default.textusAiClosePanel,
+    await loadLocale("zh");
+    expect(localeLoaded("zh")).toBe(true);
+    expect(resolveStrings("zh").textusAiClosePanel).toBe(
+      LOCALES.zh.default.textusAiClosePanel,
     );
   });
 });

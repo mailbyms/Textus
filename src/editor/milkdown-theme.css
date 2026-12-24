@@ -967,23 +967,6 @@ br:is(.pending-delete, .pending-sentence-hot) {
   animation: motion-fade-in var(--dur-base) var(--ease-out) both;
 }
 
-/* Pele diagrams take every colour from these, so they follow the theme
-   without a redraw. --pele-bg cuts edge labels out of the lines. */
-.mermaid-preview {
-  --pele-bg: var(--doc-code-bg);
-  --pele-fg: currentColor;
-  --pele-muted: color-mix(in srgb, currentColor 62%, var(--pele-bg));
-  --pele-line: color-mix(in srgb, currentColor 78%, var(--pele-bg));
-  --pele-surface: color-mix(in srgb, currentColor 6%, var(--pele-bg));
-  --pele-surface-alt: color-mix(in srgb, currentColor 11%, var(--pele-bg));
-  --pele-border: color-mix(in srgb, currentColor 38%, var(--pele-bg));
-  --pele-accent: var(--doc-accent);
-  --pele-critical: var(--ui-danger);
-  --pele-error: var(--ui-danger);
-  --pele-font-mono: var(--font-mono);
-  --pele-radius: var(--doc-radius-sm);
-}
-
 /* Markdown images are inline, so inline-block: the caret's line box stays
    beside the image. An image alone on its line is a centred figure. */
 .milkdown .image-view {

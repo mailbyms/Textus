@@ -428,13 +428,13 @@ test.describe("connected", () => {
 test("Help › Online Tutorials opens the page in the UI's language", async ({
   page,
 }) => {
-  await openApp(page, { settings: { language: "ja" } });
+  await openApp(page, { settings: { language: "zh" } });
   await emit(page, "menu-open-tutorials");
   await expect
     .poll(async () => (await opened(page)).at(-1))
     .toEqual({
       cmd: "open_tutorials_page",
-      language: "ja",
+      language: "zh",
       clip: null,
     });
 });

@@ -194,8 +194,8 @@ it, lazily loaded. Each stage and helper is one run of
   whose JSON the renderer can draw, a `textus-picture:` line, or a
   `<!-- textus-figure web: … -->` mark until a web picture is found. Its
   diagrams and charts are then drawn (`paper/figures.rs`): the run sends
-  them as `drawFigures`, the window draws each with Mermaid itself - which
-  Pele falls back to and exports use - and the chart renderer
+  them as `drawFigures`, the window draws each with Mermaid itself - the
+  renderer previews and exports use - and the chart renderer
   (`ai/paper/figure-check.ts`), and answers with `ai_paper_figures_drawn`;
   one that doesn't draw goes back to its writer with the renderer's error,
   a hard problem. The chart check holds every rule of the renderer's

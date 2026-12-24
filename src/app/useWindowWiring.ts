@@ -139,7 +139,6 @@ export function useWindowWiring({
     t,
     pdfPageNumbers: settings.pdfPageNumbers,
     pdfLightColors: settings.pdfLightColors,
-    diagramEngine: settings.diagramEngine,
     pandocSettings: settings,
     onOpenSettings: shell.settingsOpening.openSettings,
     onOpenPluginSettings: shell.settingsOpening.openPluginSettings,

@@ -10,7 +10,7 @@ const editor = '[data-active-tab="true"] .ProseMirror';
 async function open(page: Page) {
   await page.setViewportSize({ width: 1400, height: 900 });
   await openApp(page, {
-    settings: { language: "en", diagramEngine: "mermaid" },
+    settings: { language: "en" },
     storage: { "textus-agent-panel-open": "1" },
     animations: true,
   });

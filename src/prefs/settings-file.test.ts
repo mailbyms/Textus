@@ -32,14 +32,14 @@ describe("the settings file", () => {
   it("comes back as it went, this computer's tokens and folders kept", () => {
     const other: Settings = {
       ...mine,
-      language: "de",
+      language: "zh",
       agentWorkspaceRoot: "/home/other/Notes",
     };
     const imported = settingsFromFile(
       settingsFileText(other, {}),
       mine,
     )?.settings;
-    expect(imported?.language).toBe("de");
+    expect(imported?.language).toBe("zh");
     expect(imported?.agentWorkspaceRoot).toBe("/Users/me/Notes");
     expect(imported?.mcpServers[0].env).toEqual({
       GITHUB_TOKEN: "secret-token",

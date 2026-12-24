@@ -51,8 +51,6 @@ export {
   type DocTextSize,
   type DocLineSpacing,
   type UiTextScale,
-  DIAGRAM_ENGINES,
-  type DiagramEngine,
   COLOR_SWATCH_MODES,
   type ColorSwatchMode,
   REVISION_DISPLAYS,

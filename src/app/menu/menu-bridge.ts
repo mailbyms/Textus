@@ -30,7 +30,7 @@ import {
 import type { DocTab, HelpDoc } from "../../document/doc-tabs";
 import type { Strings } from "../../i18n/strings";
 import type { PandocSettings } from "../../export/pandoc-options";
-import type { DiagramEngine, Shortcuts } from "../../prefs/SettingsContext";
+import type { Shortcuts } from "../../prefs/SettingsContext";
 import { openCommandPalette } from "../command-palette-entry";
 import { copyPath } from "../../clipboard/copy-path";
 import { openReportProblem } from "../report/report-open";
@@ -44,7 +44,6 @@ export interface MenuBridgeHandlers {
   t: Strings;
   pdfPageNumbers: boolean;
   pdfLightColors: boolean;
-  diagramEngine: DiagramEngine;
   /** Settings › Editor › Export, for a Pandoc export. */
   pandocSettings: PandocSettings;
   onOpenSettings: () => void;
@@ -176,13 +175,7 @@ export function useMenuBridge(handlers: MenuBridgeHandlers): void {
           void exporters
             .load()
             .then((m) =>
-              m.exportViaPandoc(
-                tab,
-                event.payload,
-                h().t,
-                h().diagramEngine,
-                h().pandocSettings,
-              ),
+              m.exportViaPandoc(tab, event.payload, h().t, h().pandocSettings),
             );
       }),
       listenToThisWindow("menu-toggle-source-mode", () =>

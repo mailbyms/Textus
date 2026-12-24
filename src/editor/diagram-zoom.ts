@@ -57,14 +57,11 @@ export function openDiagramViewer(
   if (drawing instanceof HTMLImageElement) drawing.draggable = false;
   drawing.classList.add("diagram-viewer-drawing");
   stage.append(drawing);
-  // A Pele drawing takes its colours from its frame's variables, Mermaid's
-  // from its own style.
+  // A Mermaid drawing carries its palette in its own style; copy the frame's
+  // text and background colours so it sits on the viewer like it did on the page.
   const look = getComputedStyle(frame);
   for (const name of ["color", "background-color"])
     stage.style.setProperty(name, look.getPropertyValue(name));
-  for (const name of Array.from(look))
-    if (name.startsWith("--pele-"))
-      stage.style.setProperty(name, look.getPropertyValue(name));
   const close = document.createElement("button");
   close.type = "button";
   close.className = "diagram-viewer-close";

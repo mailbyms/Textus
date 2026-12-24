@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { emit, openApp, pasteMarkdown } from "./helpers";
+import { emit, openApp } from "./helpers";
 
 // Han characters differ by language, so the font stacks pick faces for the
 // <html lang>, in the chrome and content themes alike. The resolved stack is
@@ -138,25 +138,4 @@ test("every language falls back to the Simplified Chinese faces last, and a them
   expect(await firstCjkFace(page, "ja", editor)).toBe("Hiragino Mincho ProN");
   expect(await firstCjkFace(page, "zh-HK", editor)).toBe("Songti TC");
   expect(await firstCjkFace(page, "ko", editor)).toBe("AppleMyungjo");
-});
-
-test("Korean breaks at spaces, in the UI and the document, but not in table cells", async ({
-  page,
-}) => {
-  // keep-all on a table cell would make a Chinese cell one unbreakable run that
-  // outgrows the page; paragraphs still wrap at the edge.
-  await openApp(page, { settings: { language: "ko" } });
-  await pasteMarkdown(
-    page,
-    "메밀꽃 필 무렵\n\n| 인물 | 하는 일 |\n| --- | --- |\n| 허 생원 | 장돌뱅이 |\n",
-  );
-  const wordBreak = (selector: string) =>
-    page.evaluate(
-      (selector) =>
-        getComputedStyle(document.querySelector(selector)!).wordBreak,
-      selector,
-    );
-  expect(await wordBreak(".window-bar-title")).toBe("keep-all");
-  expect(await wordBreak(".milkdown .ProseMirror p")).toBe("keep-all");
-  expect(await wordBreak(".milkdown .ProseMirror td p")).toBe("normal");
 });

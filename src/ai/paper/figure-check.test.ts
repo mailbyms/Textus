@@ -5,9 +5,7 @@ const mermaid = vi.hoisted(() => ({
   initialize: vi.fn(),
   render: vi.fn(),
 }));
-const pele = vi.hoisted(() => ({ renderAsync: vi.fn() }));
 vi.mock("mermaid", () => ({ default: mermaid }));
-vi.mock("pele/lazy", () => pele);
 
 import { figureErrors } from "./figure-check";
 
@@ -35,11 +33,10 @@ it("says why each diagram or chart that doesn't draw doesn't, and null for one t
   expect(errors[4]).toMatch(/must be numbers/);
 });
 
-it("checks diagrams with Mermaid itself, whatever engine the user draws with", async () => {
+it("checks diagrams with Mermaid itself", async () => {
   await figureErrors([
     { language: "mermaid", code: "flowchart TB\n  A --> B" },
   ]);
-  expect(pele.renderAsync).not.toHaveBeenCalled();
   expect(mermaid.render).toHaveBeenCalledOnce();
 });
 

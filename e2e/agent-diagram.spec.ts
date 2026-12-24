@@ -25,9 +25,9 @@ function proposal(args: object) {
   ];
 }
 
-async function open(page: Page, diagramEngine = "mermaid") {
+async function open(page: Page) {
   await openApp(page, {
-    settings: { language: "en", diagramEngine },
+    settings: { language: "en" },
     storage: { "textus-agent-panel-open": "1" },
   });
   await pasteMarkdown(page, "The first paragraph.\n\nThe second paragraph.");
@@ -53,37 +53,32 @@ async function proposeDiagram(page: Page) {
   await send(page, "Draw the flow");
 }
 
-for (const [engine, svg] of [
-  ["mermaid", "svg:not(.pele)"],
-  ["pele", "svg.pele"],
-] as const) {
-  test(`a proposed diagram is drawn by ${engine} before Accept and stays after it`, async ({
-    page,
-  }) => {
-    await open(page, engine);
-    await proposeDiagram(page);
-    await expect(page.locator(`${pending} > ${svg}`)).toHaveCount(1, {
-      timeout: 10_000,
-    });
-    await expect(page.locator(`${editor} .pending-insert`)).toContainText(
-      "Here is the flow:",
-    );
-    await expect(page.locator(drawn)).toHaveCount(0);
-
-    await actions(page).filter({ hasText: "Accept" }).click();
-    await expect(page.locator(pending)).toHaveCount(0);
-    await expect(page.locator(drawn)).toHaveCount(1);
-    await expect(
-      page.locator(`${editor} > .mermaid-preview > ${svg}`),
-    ).toHaveCount(1);
-
-    // Undo puts the proposal back, diagram and all.
-    await page.locator(editor).focus();
-    await page.keyboard.press("ControlOrMeta+z");
-    await expect(page.locator(`${pending} > ${svg}`)).toHaveCount(1);
-    await expect(page.locator(drawn)).toHaveCount(0);
+test("a proposed diagram is drawn before Accept and stays after it", async ({
+  page,
+}) => {
+  await open(page);
+  await proposeDiagram(page);
+  await expect(page.locator(`${pending} > svg`)).toHaveCount(1, {
+    timeout: 10_000,
   });
-}
+  await expect(page.locator(`${editor} .pending-insert`)).toContainText(
+    "Here is the flow:",
+  );
+  await expect(page.locator(drawn)).toHaveCount(0);
+
+  await actions(page).filter({ hasText: "Accept" }).click();
+  await expect(page.locator(pending)).toHaveCount(0);
+  await expect(page.locator(drawn)).toHaveCount(1);
+  await expect(page.locator(`${editor} > .mermaid-preview > svg`)).toHaveCount(
+    1,
+  );
+
+  // Undo puts the proposal back, diagram and all.
+  await page.locator(editor).focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(page.locator(`${pending} > svg`)).toHaveCount(1);
+  await expect(page.locator(drawn)).toHaveCount(0);
+});
 
 test("rejecting a proposed diagram takes the drawing away with it", async ({
   page,
@@ -176,47 +171,44 @@ const nextLine = (page: Page) =>
     (window as unknown as { __nextLine: () => void }).__nextLine(),
   );
 
-for (const [engine, node] of [
-  ["mermaid", (id: string) => `g.node[id*="-flowchart-${id}-"]`],
-  ["pele", (id: string) => `g.pele-node[data-id="${id}"]`],
-] as const) {
-  test(`a streaming diagram grows a statement at a time with ${engine}, only new parts fading in`, async ({
-    page,
-  }) => {
-    await open(page, engine);
-    await streamLines(page, [
-      "```mermaid\n",
-      "flowchart LR\n",
-      "  A[Start] --> B[Middle]\n",
-      "  B --> C[Finish]\n",
-      "```",
-    ]);
-    await send(page, "Draw the flow");
-    for (let i = 0; i < 3; i++) await nextLine(page);
-    const diagram = page.locator(`${pending} > svg`);
-    await expect(diagram.locator(node("B"))).toHaveCount(1, {
-      timeout: 10_000,
-    });
-    await expect(diagram.locator(node("C"))).toHaveCount(0);
+const node = (id: string) => `g.node[id*="-flowchart-${id}-"]`;
 
-    await nextLine(page);
-    await expect(diagram.locator(node("C"))).toHaveCount(1);
-    // What was there already stays still; the node just added fades in.
-    await expect(
-      diagram.locator(`${node("C")}.diagram-part-enter`),
-    ).toHaveCount(1);
-    await expect(
-      diagram.locator(`${node("A")}.diagram-part-enter`),
-    ).toHaveCount(0);
-    await expect(
-      diagram.locator(`${node("B")}.diagram-part-enter`),
-    ).toHaveCount(0);
-
-    // The closing fence and the end of the call: decidable, then accepted.
-    await nextLine(page);
-    await nextLine(page);
-    await actions(page).filter({ hasText: "Accept" }).click();
-    await expect(page.locator(pending)).toHaveCount(0);
-    await expect(page.locator(drawn).locator(node("C"))).toHaveCount(1);
+test("a streaming diagram grows a statement at a time, only new parts fading in", async ({
+  page,
+}) => {
+  await open(page);
+  await streamLines(page, [
+    "```mermaid\n",
+    "flowchart LR\n",
+    "  A[Start] --> B[Middle]\n",
+    "  B --> C[Finish]\n",
+    "```",
+  ]);
+  await send(page, "Draw the flow");
+  for (let i = 0; i < 3; i++) await nextLine(page);
+  const diagram = page.locator(`${pending} > svg`);
+  await expect(diagram.locator(node("B"))).toHaveCount(1, {
+    timeout: 10_000,
   });
-}
+  await expect(diagram.locator(node("C"))).toHaveCount(0);
+
+  await nextLine(page);
+  await expect(diagram.locator(node("C"))).toHaveCount(1);
+  // What was there already stays still; the node just added fades in.
+  await expect(diagram.locator(`${node("C")}.diagram-part-enter`)).toHaveCount(
+    1,
+  );
+  await expect(diagram.locator(`${node("A")}.diagram-part-enter`)).toHaveCount(
+    0,
+  );
+  await expect(diagram.locator(`${node("B")}.diagram-part-enter`)).toHaveCount(
+    0,
+  );
+
+  // The closing fence and the end of the call: decidable, then accepted.
+  await nextLine(page);
+  await nextLine(page);
+  await actions(page).filter({ hasText: "Accept" }).click();
+  await expect(page.locator(pending)).toHaveCount(0);
+  await expect(page.locator(drawn).locator(node("C"))).toHaveCount(1);
+});

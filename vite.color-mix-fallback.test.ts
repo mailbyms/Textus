@@ -52,7 +52,7 @@ describe("lowerColorMix", () => {
       lowerColorMix("color-mix(in srgb, var(--border-color) 75%, transparent)"),
     ).toBe("var(--border-color)");
     expect(
-      lowerColorMix("color-mix(in srgb, currentColor 78%, var(--pele-bg))"),
+      lowerColorMix("color-mix(in srgb, currentColor 78%, var(--demo-bg))"),
     ).toBe("currentColor");
   });
 

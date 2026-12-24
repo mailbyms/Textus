@@ -114,10 +114,10 @@ describe("file-backed settings", () => {
       "catvinci-settings",
       JSON.stringify({ theme: "light" }),
     );
-    boot({ theme: "dark", language: "ja", languageChosen: true });
+    boot({ theme: "dark", language: "zh", languageChosen: true });
     const settings = loadSettings();
     expect(settings.theme).toBe("dark");
-    expect(settings.language).toBe("ja");
+    expect(settings.language).toBe("zh");
     expect(storage.settingsGet).toHaveBeenCalledTimes(1);
   });
 
@@ -302,16 +302,16 @@ describe("closing the window", () => {
 describe("language", () => {
   it("falls back to English for a language it doesn't know", () => {
     expect(normaliseSettings({ language: "it" }).language).toBe("en");
-    expect(normaliseSettings({ language: "ja" }).language).toBe("ja");
-    expect(normaliseSettings({ language: "zh-Hant" }).language).toBe("zh-Hant");
+    expect(normaliseSettings({ language: "ja" }).language).toBe("en");
+    expect(normaliseSettings({ language: "zh-Hant" }).language).toBe("en");
   });
 
   it("starts a new installation in the system's language", () => {
     const spy = vi.spyOn(navigator, "language", "get");
     spy.mockReturnValue("zh-TW");
-    expect(normaliseSettings(null).language).toBe("zh-Hant");
-    spy.mockReturnValue("pt-BR");
-    expect(normaliseSettings(null).language).toBe("pt");
+    expect(normaliseSettings(null).language).toBe("zh");
+    spy.mockReturnValue("en-GB");
+    expect(normaliseSettings(null).language).toBe("en");
     spy.mockReturnValue("it-IT");
     expect(normaliseSettings(null).language).toBe("en");
     spy.mockRestore();
@@ -330,8 +330,6 @@ describe("language", () => {
 
   it("sets the document language for the CSS :lang() font stacks", () => {
     expect(htmlLang("zh")).toBe("zh-CN");
-    expect(htmlLang("zh-Hant")).toBe("zh-TW");
-    expect(htmlLang("ja")).toBe("ja");
     expect(htmlLang("en")).toBe("en");
     boot({ language: "zh", languageChosen: true });
     render(

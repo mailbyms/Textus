@@ -102,7 +102,7 @@ const emit = (page: Page, name: string, payload?: unknown) =>
   );
 
 const SETTINGS = {
-  language: "ja",
+  language: "zh",
   languageChosen: true,
   onboardingShown: true,
   theme: "dark",
@@ -124,7 +124,7 @@ test("the boot script puts the appearance on the document before the app runs", 
     width: "full",
     contentTheme: "paper",
     userTheme: null,
-    lang: "ja",
+    lang: "zh-CN",
     themeCss: null,
     chrome: null,
     customCss: SETTINGS.customCss,
@@ -133,7 +133,7 @@ test("the boot script puts the appearance on the document before the app runs", 
   // The snapshot, not localStorage (which openApp seeded with zh/light).
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", "dark");
-  await expect(html).toHaveAttribute("lang", "ja");
+  await expect(html).toHaveAttribute("lang", "zh-CN");
   // React took over the boot script's <style> rather than adding another.
   await expect(page.locator("style#textus-user-css")).toHaveCount(1);
   expect(

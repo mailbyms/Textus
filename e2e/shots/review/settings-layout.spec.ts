@@ -113,7 +113,7 @@ test.describe("phone", () => {
       });
 });
 
-/** A row's "?" open, as a click leaves it: the diagram engine's trade-off. */
+/** A row's "?" open, as a click leaves it: the editing view's trade-off. */
 for (const language of LANGUAGES)
   for (const colorScheme of ["light", "dark"] as const)
     test(`Settings, a ? open, desktop, ${language}, ${colorScheme}`, async ({

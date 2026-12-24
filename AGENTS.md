@@ -65,8 +65,9 @@ Milkdown/ProseMirror, source mode CodeMirror 6) and a Rust backend in
   through `lazyModule` (`src/lazy/lazy-module.ts`); the startup layer
   imports none of it. A pull request that grows the entry chunk says by how
   much, and why it can't wait.
-- **Every user-visible string goes into all ten locale files** in
-  `src/i18n/locales/` ([recipes.md](docs/dev/recipes.md#add-a-ui-string)).
+- **Every user-visible string goes into both locale files** (English and
+  Simplified Chinese) in `src/i18n/locales/`
+  ([recipes.md](docs/dev/recipes.md#add-a-ui-string)).
 - **Shapes shared by Rust and TypeScript** carry a comment on both sides
   naming the other; change both.
 - **Interface work** follows [design-language.md](docs/design/design-language.md):

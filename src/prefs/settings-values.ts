@@ -75,11 +75,6 @@ export type DocLetterSpacing = (typeof DOC_LETTER_SPACINGS)[number];
 /** The points expanded or condensed by: Word's range and step. */
 export const LETTER_SPACING_BY = { min: 0.1, max: 10, step: 0.1 } as const;
 
-/// Mermaid is the default and every diagram's fallback; Pele draws the same
-/// syntax faster, in its own layout, and only by the user's choice.
-export const DIAGRAM_ENGINES = ["mermaid", "pele"] as const;
-export type DiagramEngine = (typeof DIAGRAM_ENGINES)[number];
-
 /// Colour swatches: none; in code (inline code and code-block literals);
 /// everywhere (that and colour codes in the text).
 /** The formats Settings › Advanced takes Pandoc arguments for: Pandoc's

@@ -194,7 +194,7 @@ async function draw(el: HTMLElement, state: DiagramState) {
 }
 
 /** A part of a drawing by what it stands for, not by the render: Mermaid's
- *  ids carry the render id first; Pele marks parts with data-id. */
+ *  ids carry the render id first. */
 function partKey(el: Element, idPrefix: string): string {
   if (el.id) return `#${el.id.replace(idPrefix, "")}`;
   return `${el.tagName}.${el.getAttribute("class") ?? ""}@${el.getAttribute("data-id")}`;
@@ -262,9 +262,7 @@ function outermostParts(root: Element | null): Element[] {
   });
 }
 
-/** Whether a part is a node: Mermaid's `.node`, Pele's `.pele-node`. */
+/** Whether a part is a node: Mermaid's `.node`. */
 function isNode(part: Element): boolean {
-  return (
-    part.classList.contains("node") || part.classList.contains("pele-node")
-  );
+  return part.classList.contains("node");
 }

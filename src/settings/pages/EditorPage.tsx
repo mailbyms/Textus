@@ -7,7 +7,6 @@ import {
   UI_TEXT_SCALES,
   type UiTextScale,
   type ColorSwatchMode,
-  type DiagramEngine,
 } from "../../prefs/SettingsContext";
 import type { ViewMode } from "../../prefs/settings-values";
 import { AdvancedFold, SettingRow, ToggleRow } from "../sections/controls";
@@ -238,26 +237,9 @@ export function EditorPage({
           )}
         </SettingsGroup>
       )}
-      {/* Rarely changed: how diagrams are drawn, colour swatches, and the
+      {/* Rarely changed: colour swatches, and the
        ** and ` pairs. */}
       <AdvancedFold t={t}>
-        {settings.enableMermaid && (
-          <SettingRow label={t.diagramEngineLabel} help={t.diagramEngineHint}>
-            <Select
-              className="settings-select"
-              aria-label={t.diagramEngineLabel}
-              value={settings.diagramEngine}
-              onChange={(e) =>
-                setSettings({
-                  diagramEngine: e.target.value as DiagramEngine,
-                })
-              }
-            >
-              <option value="mermaid">{t.diagramEngineMermaid}</option>
-              <option value="pele">{t.diagramEnginePele}</option>
-            </Select>
-          </SettingRow>
-        )}
         <SettingRow label={t.colorSwatchesLabel}>
           <Select
             className="settings-select"

@@ -55,14 +55,6 @@ window.__textusBoot = function (boot, themeCss) {
     var lang = {
       en: "en",
       zh: "zh-CN",
-      "zh-Hant": "zh-TW",
-      ja: "ja",
-      ko: "ko",
-      es: "es",
-      fr: "fr",
-      de: "de",
-      ru: "ru",
-      pt: "pt",
     }[settings.language];
     if (lang) root.setAttribute("lang", lang);
     if (settings.theme === "light" || settings.theme === "dark")

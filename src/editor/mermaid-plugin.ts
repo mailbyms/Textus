@@ -19,13 +19,11 @@ import {
   diagramRenderer,
   DIAGRAM_LANGUAGES,
   mermaidTheme,
-  type DrawnDiagram,
 } from "./diagram-engine";
 import {
   redrawPendingDiagrams,
   registerPendingDrawer,
 } from "./pending-diagram";
-import type { DiagramEngine } from "../prefs/SettingsContext";
 
 const mermaidKey = new PluginKey("mermaid-preview");
 const DEBOUNCE_MS = 500;
@@ -59,8 +57,7 @@ let renderIdCounter = 0;
 /** A diagram as the preview last drew it. */
 interface Drawn {
   svg: string;
-  engine: DrawnDiagram["engine"];
-  /** What it was drawn for (the render pass's `styleOf`). */
+  /** What it was drawn for (the render pass's style: width, font and palette). */
   style: string;
   /** Part of its widget's key: with the source alone, ProseMirror kept the old
    *  widget DOM after a theme switch. */
@@ -109,8 +106,6 @@ function collectMermaidBlocks(doc: ProseNode): MermaidBlock[] {
  */
 export function createMermaidPreviewPlugin(options: {
   enabled: () => boolean;
-  /** Which engine draws first. */
-  engine: () => DiagramEngine;
 }) {
   return $prose(() => {
     let debounceTimer: ReturnType<typeof setTimeout> | undefined;
@@ -125,8 +120,6 @@ export function createMermaidPreviewPlugin(options: {
     // What Textus AI's proposals drew, by source: an accepted diagram shows at
     // once, and the next pass takes the drawing over.
     const pendingDrawn = new Map<string, Drawn>();
-    // The engine the last pass was started for: a change redraws every diagram.
-    let drawnFor = options.engine();
     /** The width the last pass laid drawings out at. */
     let drawnWidth = 0;
 
@@ -208,37 +201,28 @@ export function createMermaidPreviewPlugin(options: {
           const width = editorView.dom.clientWidth - 40;
           drawnWidth = width;
           const fontFamily = getComputedStyle(editorView.dom).fontFamily;
-          const engine = options.engine();
           const dark = appearanceIsDark();
-          // A Pele drawing takes its colours from CSS variables, so an appearance
-          // switch keeps it; a Mermaid one has its palette baked in. The theme
-          // name is in the key too, so switching an imported theme that sets
-          // --doc-mermaid-theme redraws Mermaid's diagrams in its palette.
-          const layout = `${width}|${fontFamily}|${engine}`;
-          const mermaidStyle = `${layout}|${dark}|${mermaidTheme(dark)}`;
-          const styleOf = (by: Drawn["engine"]) =>
-            by === "pele" ? layout : mermaidStyle;
+          // Mermaid bakes its palette into the drawing, and the theme name is
+          // in the key too, so switching an imported theme that sets
+          // --doc-mermaid-theme redraws the diagrams in its palette.
+          const style = `${width}|${fontFamily}|${dark}|${mermaidTheme(dark)}`;
           // The editor's largest optional dependencies, fetched only when a real
           // diagram has to be drawn.
-          const draw = diagramRenderer(engine, { width, fontFamily, dark });
-          return { draw, styleOf };
+          const draw = diagramRenderer({ width, fontFamily, dark });
+          return { draw, style };
         }
 
         // A proposal's diagram, drawn as the document's are.
         registerPendingDrawer(editorView.dom, async (code, language) => {
           if (!options.enabled() || editorView.dom.clientWidth === 0)
             throw new Error("diagrams are not drawn here");
-          const { draw, styleOf } = drawing();
+          const { draw, style } = drawing();
           const key = drawingKey(language, code);
           let drawn = pendingDrawn.get(key) ?? lastRenders.get(key);
-          if (!drawn || drawn.style !== styleOf(drawn.engine)) {
+          if (!drawn || drawn.style !== style) {
             const id = ++renderIdCounter;
-            const { svg, engine: by } = await draw(
-              code,
-              `mermaid-preview-${id}`,
-              language,
-            );
-            drawn = { svg, engine: by, style: styleOf(by), id };
+            const { svg } = await draw(code, `mermaid-preview-${id}`, language);
+            drawn = { svg, style, id };
           }
           pendingDrawn.delete(key);
           pendingDrawn.set(key, drawn);
@@ -305,17 +289,17 @@ export function createMermaidPreviewPlugin(options: {
             return;
           }
 
-          const { draw, styleOf } = drawing();
+          const { draw, style } = drawing();
 
           const rendered = new Map<string, Drawn>();
           let offScreen = false;
           const large = isLargeDoc(editorView.state.doc);
           for (const { from, code, language, key } of blocks) {
             if (!code.trim() || rendered.has(key)) continue;
-            // A pass only draws sources it hasn't drawn for the same width, face and
-            // engine.
+            // A pass only draws sources it hasn't drawn for the same width, font and
+            // palette.
             const cached = lastRenders.get(key) ?? pendingDrawn.get(key);
-            if (cached && cached.style === styleOf(cached.engine)) {
+            if (cached && cached.style === style) {
               rendered.set(key, cached);
               continue;
             }
@@ -325,13 +309,13 @@ export function createMermaidPreviewPlugin(options: {
             }
             try {
               const id = ++renderIdCounter;
-              const { svg, engine: by } = await draw(
+              const { svg } = await draw(
                 code,
                 `mermaid-preview-${id}`,
                 language,
               );
               if (mySeq !== renderSeq) return;
-              rendered.set(key, { svg, engine: by, style: styleOf(by), id });
+              rendered.set(key, { svg, style, id });
             } catch {
               // Invalid or half-typed diagram syntax: skip this block.
             }
@@ -401,14 +385,6 @@ export function createMermaidPreviewPlugin(options: {
 
         return {
           update(view, prevState) {
-            // The diagram engine setting changed: every diagram again, at once.
-            if (options.engine() !== drawnFor) {
-              drawnFor = options.engine();
-              if (debounceTimer) clearTimeout(debounceTimer);
-              redrawPendingDiagrams(view.dom);
-              void renderAll();
-              return;
-            }
             if (view.state.doc.eq(prevState.doc)) return;
             // Past the pause threshold, existing diagrams stay as drawn; only new render
             // passes, the expensive part, stop.

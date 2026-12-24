@@ -66,16 +66,6 @@ describe("redrawDiagrams", () => {
     expect(html).not.toContain("dark");
   });
 
-  it("keeps a picture Pele drew, whose colours follow the page through CSS", async () => {
-    const draw = vi.fn(async () => "<svg>redrawn</svg>");
-    const html = await redrawDiagrams(
-      diagram("graph LR", '<svg class="pele pele-flowchart">p</svg>'),
-      draw,
-    );
-    expect(html).toContain('<svg class="pele pele-flowchart">p</svg>');
-    expect(draw).not.toHaveBeenCalled();
-  });
-
   it("redraws a chart as a chart", async () => {
     const draw = vi.fn(async () => "<svg>light</svg>");
     await redrawDiagrams(

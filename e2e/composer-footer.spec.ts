@@ -4,9 +4,8 @@ import { changeSettings, openApp, pasteMarkdown, PHONE } from "./helpers";
 // The composer's footer is one row at the AI panel's narrowest: a long
 // selection chip ellipsizes first, and Send keeps its place at the end.
 
-// The mode's name and Send don't give way. zh-Hant and pt are left out:
-// their widths match zh's and es's.
-const LANGUAGES = ["en", "zh", "ja", "ko", "es", "fr", "de", "ru"] as const;
+// Both UI languages.
+const LANGUAGES = ["en", "zh"] as const;
 
 /** A long passage: the chip counts its characters, five digits of them. */
 const PASSAGE = "Alpha beta gamma delta epsilon. ".repeat(400).trim();
@@ -114,7 +113,7 @@ for (const uiTextScale of [1, 1.25])
 // the mode's name.
 test("the footer holds its row in a wider font too", async ({ page }) => {
   await openApp(page, {
-    settings: { language: "de" },
+    settings: { language: "zh" },
     storage: {
       "textus-agent-panel-open": "1",
       "textus-agent-panel-width": "300",
@@ -128,8 +127,8 @@ test("the footer holds its row in a wider font too", async ({ page }) => {
   const view = page.locator(".agent-panel-view");
   await view.locator("textarea").click();
   for (const [language, mode] of [
-    ["de", "Modus"],
-    ["ru", "Режим"],
+    ["zh", "模式"],
+    ["en", "Mode"],
   ]) {
     await changeSettings(page, { language });
     // The mode is still there to pick, if shortened.
@@ -142,7 +141,7 @@ test("the footer holds its row in a wider font too", async ({ page }) => {
 test("the detached chat window's footer stays one row at its narrowest", async ({
   page,
 }) => {
-  // 320px, Russian, 125%: a few pixels from fitting, so the runner's
+  // 320px, Chinese, 125%: a few pixels from fitting, so the runner's
   // fonts decide it. Run locally, where the fonts are the ones we check.
   test.skip(!!process.env.CI, "font widths on the CI runner");
   await page.setViewportSize({ width: 320, height: 560 });
@@ -150,7 +149,7 @@ test("the detached chat window's footer stays one row at its narrowest", async (
     localStorage.setItem(
       "catvinci-settings",
       JSON.stringify({
-        language: "de",
+        language: "zh",
         languageChosen: true,
         onboardingShown: true,
       }),
@@ -178,9 +177,10 @@ test("the detached chat window's footer stays one row at its narrowest", async (
   await page.goto("/?view=chat");
   const body = page.locator(".chat-window-body");
   for (const uiTextScale of [1, 1.25])
-    for (const language of ["de", "ru"]) {
+    for (const language of ["zh", "en"]) {
       await changeSettings(page, { language, uiTextScale });
-      await expect(page.locator("html")).toHaveAttribute("lang", language);
+      const lang = language === "zh" ? "zh-CN" : language;
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(body.locator(".inline-chat-selection-chip")).toBeVisible();
       await expectOneRow(body.locator(".inline-chat-toolbar"));
     }
@@ -194,7 +194,7 @@ test.describe("on a phone", () => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "platform", { get: () => "iPhone" });
     });
-    await openApp(page, { settings: { language: "de" } });
+    await openApp(page, { settings: { language: "zh" } });
     await expect(page.locator("html")).toHaveAttribute(
       "data-window-chrome",
       "mobile",
@@ -202,9 +202,10 @@ test.describe("on a phone", () => {
     await selectPassage(page);
     await page.locator(".page-switch button").nth(1).tap();
     const view = page.locator(".agent-panel-view");
-    for (const language of ["de", "ru"]) {
+    for (const language of ["zh", "en"]) {
       await changeSettings(page, { language });
-      await expect(page.locator("html")).toHaveAttribute("lang", language);
+      const lang = language === "zh" ? "zh-CN" : language;
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(view.locator(".inline-chat-selection-chip")).toBeVisible();
       await expectOneRow(view.locator(".inline-chat-toolbar"));
     }

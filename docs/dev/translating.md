@@ -1,30 +1,20 @@
 # Translating the app
 
-The app's UI comes in ten languages, and all ten are complete. This page is
-for work on a whole language: reviewing one, or adding one. Adding or
-changing a single string in all ten is a recipe in
-[recipes.md](recipes.md#add-a-ui-string).
+The app's UI comes in two languages, English and Simplified Chinese, and
+both are complete. This page is for work on a whole language: reviewing
+one, or adding one. Adding or changing a single string in both is a recipe
+in [recipes.md](recipes.md#add-a-ui-string).
 
-Every language is registered everywhere it has to be - the language
-pickers, `<html lang>` and the font stacks, the macOS menu bar, the Windows
-installer, the iOS bundle - and a missing translation shows English. So a
-language is **the files that belong to it, and nothing else**: no shared
-file changes, which is what lets each language be worked on alone.
+Every language is registered in `src/i18n/langs.ts` (the language pickers,
+`<html lang>` and the font stacks), the boot script's copy of `localeOf`
+(`src-tauri/src/boot.js`), the macOS menu bar, the Windows installer and
+the iOS bundle; a missing translation shows English. The rest of a
+language is **the files that belong to it**:
 
-| Code      | Language                                             |
-| --------- | ---------------------------------------------------- |
-| `en`      | English - the source every other language translates |
-| `zh`      | Simplified Chinese (the code stays `zh`)             |
-| `zh-Hant` | Traditional Chinese, as written in Taiwan            |
-| `ja`      | Japanese                                             |
-| `ko`      | Korean                                               |
-| `es`      | Spanish                                              |
-| `fr`      | French                                               |
-| `de`      | German                                               |
-| `ru`      | Russian                                              |
-| `pt`      | Portuguese, written the Brazilian way                |
-
-`zh` and `ja` are the best reference for how a finished language looks.
+| Code | Language                                             |
+| ---- | ---------------------------------------------------- |
+| `en` | English - the source every other language translates |
+| `zh` | Simplified Chinese (the code stays `zh`)             |
 
 ## The files of one language
 
@@ -51,7 +41,7 @@ code change (a word order the code fixes, a missing plural), say so instead.
 
 ### `locales/{code}.ts`
 
-Start from `zh.ts` or `ja.ts` for the shape, and from `en.ts` for the text:
+Start from `zh.ts` for the shape, and from `en.ts` for the text:
 
 ```ts
 import { AI_NAME, APP_NAME } from "../names";
@@ -115,7 +105,7 @@ export default {
 
 The built-in skills keep English names (`/proofread`, `/theme`),
 which never change; this file is what your users see and type instead.
-Start from `zh.ts` or `ja.ts`:
+Start from `zh.ts`:
 
 - `label`: what the skill does, as a short command or noun phrase, about
   24 characters at most - it is the `/` menu's row and the Settings row.

@@ -275,13 +275,13 @@ Rust modules `snake_case.rs`, scripts `verb-noun.mjs`.
 
 ## Writing
 
-**Interface text** is in ten languages: `src/i18n/locales/` holds en, zh,
-zh-Hant, ja, ko, es, fr, de, ru and pt. Every new string goes into all ten,
-and `npm run check` fails if one is missing. Put a new key beside the keys
-of the same feature, not at the end of the file, where every other pull
-request adds its own and they conflict. If you only know some of the
-languages, put the English text in the others and say so in the pull
-request; we'll translate them. The steps are in
+**Interface text** is in English and Simplified Chinese:
+`src/i18n/locales/` holds `en.ts` and `zh.ts`. Every new string goes into
+both, and `npm run check` fails if one is missing. Put a new key beside the
+keys of the same feature, not at the end of the file, where every other pull
+request adds its own and they conflict. If you only know one language, put
+the English text in the other and say so in the pull request; we'll
+translate it. The steps are in
 [docs/dev/recipes.md](docs/dev/recipes.md#add-a-ui-string); a whole
 language is [docs/dev/translating.md](docs/dev/translating.md).
 

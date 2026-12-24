@@ -25,11 +25,11 @@ afterEach(() => {
 function setup() {
   render(
     <div>
-      <InfoTip label="More about Diagram engine">Pele is faster.</InfoTip>
+      <InfoTip label="More about Code font">Uses a monospace font.</InfoTip>
       <button type="button">elsewhere</button>
     </div>,
   );
-  return screen.getByRole("button", { name: "More about Diagram engine" });
+  return screen.getByRole("button", { name: "More about Code font" });
 }
 
 /** The listeners useCloseOnOutsideClick adds after a tick. */
@@ -38,7 +38,7 @@ const tick = () => act(() => vi.advanceTimersByTime(1));
 describe("InfoTip", () => {
   it("describes its button with the explanation while closed", () => {
     const button = setup();
-    expect(button).toHaveAccessibleDescription("Pele is faster.");
+    expect(button).toHaveAccessibleDescription("Uses a monospace font.");
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
@@ -48,7 +48,9 @@ describe("InfoTip", () => {
     fireEvent.pointerEnter(button, { pointerType: "mouse" });
     expect(screen.queryByRole("tooltip")).toBeNull();
     act(() => vi.advanceTimersByTime(300));
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Pele is faster.");
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Uses a monospace font.",
+    );
     expect(button).toHaveAttribute("aria-expanded", "true");
     fireEvent.pointerLeave(button, { pointerType: "mouse" });
     act(() => vi.advanceTimersByTime(300));

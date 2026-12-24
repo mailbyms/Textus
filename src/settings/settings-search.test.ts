@@ -14,10 +14,10 @@ const PAGE = `
       <div class="settings-row">
         <div class="settings-row-text">
           <div class="settings-row-label">
-            Diagram engine
+            Code font
             <span class="info-tip">
               <button class="info-tip-button">?</button>
-              <span class="info-tip-description" hidden>Pele is faster.</span>
+              <span class="info-tip-description" hidden>Uses a monospace font.</span>
             </span>
           </div>
         </div>
@@ -56,9 +56,9 @@ describe("settings search", () => {
       {
         page: "editor",
         kind: "row",
-        label: "Diagram engine",
+        label: "Code font",
         group: "Theme",
-        help: "Pele is faster.",
+        help: "Uses a monospace font.",
       },
       expect.objectContaining({ label: "Résumé mode", group: "Theme" }),
       expect.objectContaining({ label: "Ｍore themes", group: "Theme" }),
@@ -75,7 +75,7 @@ describe("settings search", () => {
     expect(labels("resume")).toEqual([["Résumé mode", false]]);
     expect(labels("more THEMES")).toEqual([["Ｍore themes", false]]);
     expect(labels("动画")).toEqual([["编辑动画", false]]);
-    expect(labels("faster")).toEqual([["Diagram engine", true]]);
+    expect(labels("monospace")).toEqual([["Code font", true]]);
     expect(labels("theme")).toEqual([
       ["Theme", false],
       ["Ｍore themes", false],
@@ -86,8 +86,6 @@ describe("settings search", () => {
   it("finds an entry's row again on the page as shown", () => {
     const root = page();
     const [, engine] = harvestPage(root, "editor");
-    expect(findEntryElement(root, engine)?.textContent).toContain(
-      "Diagram engine",
-    );
+    expect(findEntryElement(root, engine)?.textContent).toContain("Code font");
   });
 });

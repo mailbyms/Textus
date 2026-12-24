@@ -8,8 +8,6 @@ import { DEFAULT_SETTINGS, type Settings } from "./settings-types";
 import {
   COLOR_SWATCH_MODES,
   type ColorSwatchMode,
-  DIAGRAM_ENGINES,
-  type DiagramEngine,
   IMAGE_HOSTS,
   type ImageHost,
   REVISION_DISPLAYS,
@@ -164,11 +162,6 @@ function readSettings(parsed: Raw | null): Settings {
             Object.entries(parsed.plugins).filter(([, v]) => isRecord(v)),
           ) as Settings["plugins"])
         : {},
-      diagramEngine: DIAGRAM_ENGINES.includes(
-        parsed.diagramEngine as DiagramEngine,
-      )
-        ? (parsed.diagramEngine as DiagramEngine)
-        : DEFAULT_SETTINGS.diagramEngine,
       colorSwatches: COLOR_SWATCH_MODES.includes(
         parsed.colorSwatches as ColorSwatchMode,
       )

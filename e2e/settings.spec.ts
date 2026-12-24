@@ -44,9 +44,9 @@ const t = {
   aiAskToggleLabel: `Enable ${AI_NAME} chat`,
   agentModelLabel: "Chat model",
   webSearchLabel: "Web search",
-  diagramEngineLabel: "Diagram engine",
-  diagramEngineHint:
-    "Pele is faster, but lays diagrams out differently from GitHub and Mermaid and skips a few features, such as HTML in labels; Mermaid draws whatever Pele can't.",
+  viewModeLabel: "Editing view",
+  viewModeHelp:
+    "Rich text shows the document as it reads; Source Mode, its Markdown; Source and Preview, both side by side.",
   infoTipLabel: "More about {label}",
   agentPersonalizationGroupLabel: "Writing Instructions & Skills",
   agentAdvancedGroupLabel: "Advanced",
@@ -436,9 +436,9 @@ test.describe("desktop", () => {
   test("every page is as wide as the others, whichever category is chosen", async ({
     page,
   }) => {
-    // Russian: its longest name sets the nav's width, and turning bold
+    // Chinese: its longest name sets the nav's width, and turning bold
     // must not narrow the page beside it.
-    await openApp(page, { settings: { language: "ru" } });
+    await openApp(page, { settings: { language: "zh" } });
     await openSettings(page);
     const panel = page.locator(".settings-panel");
     const items = panel.locator(".settings-nav-item");
@@ -461,19 +461,17 @@ test.describe("desktop", () => {
     await openApp(page, { settings: { language: "en" } });
     const panel = await openSettings(page);
     await panel.getByRole("button", { name: t.navEditor }).click();
-    // The diagram engine is among the rarely changed, under Advanced.
-    await panel.locator(".settings-advanced > summary").click();
     // Not on the page as grey text under the row.
-    await expect(panel.getByText(t.diagramEngineHint)).toBeHidden();
+    await expect(panel.getByText(t.viewModeHelp)).toBeHidden();
     const help = panel.getByRole("button", {
-      name: more(t.diagramEngineLabel),
+      name: more(t.viewModeLabel),
     });
-    await expect(help).toHaveAccessibleDescription(t.diagramEngineHint);
+    await expect(help).toHaveAccessibleDescription(t.viewModeHelp);
 
     // A resting mouse opens it; moving away closes it.
     await help.hover();
     const tip = page.getByRole("tooltip");
-    await expect(tip).toHaveText(t.diagramEngineHint);
+    await expect(tip).toHaveText(t.viewModeHelp);
     await page.mouse.move(5, 5);
     await expect(tip).toHaveCount(0);
 
@@ -482,7 +480,7 @@ test.describe("desktop", () => {
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
     await expect(help).toBeFocused();
-    await expect(tip).toHaveText(t.diagramEngineHint);
+    await expect(tip).toHaveText(t.viewModeHelp);
     await page.keyboard.press("Escape");
     await expect(tip).toHaveCount(0);
     await expect(panel).toBeVisible();
@@ -677,15 +675,12 @@ test.describe("phone", () => {
     await openPhone(page, { settings: { language: "en" } });
     const panel = await openSettings(page);
     await panel.getByRole("button", { name: t.navEditor, exact: true }).tap();
-    const advanced = panel.locator(".settings-advanced > summary");
-    await advanced.scrollIntoViewIfNeeded();
-    await advanced.tap();
     const help = panel.getByRole("button", {
-      name: more(t.diagramEngineLabel),
+      name: more(t.viewModeLabel),
     });
     await help.scrollIntoViewIfNeeded();
     await help.tap();
-    await expect(page.getByRole("tooltip")).toHaveText(t.diagramEngineHint);
+    await expect(page.getByRole("tooltip")).toHaveText(t.viewModeHelp);
     await panel.locator(".settings-group-title").first().tap();
     await expect(page.getByRole("tooltip")).toHaveCount(0);
   });

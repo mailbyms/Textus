@@ -2,18 +2,7 @@
  * The UI languages, in the order the language pickers list them. "zh" is
  * Simplified Chinese, kept as the code saved settings already use.
  */
-export const LANGS = [
-  "en",
-  "zh",
-  "zh-Hant",
-  "ja",
-  "ko",
-  "es",
-  "fr",
-  "de",
-  "ru",
-  "pt",
-] as const;
+export const LANGS = ["en", "zh"] as const;
 
 export type Lang = (typeof LANGS)[number];
 
@@ -21,23 +10,13 @@ export type Lang = (typeof LANGS)[number];
 export const LANG_NAMES: Record<Lang, string> = {
   en: "English",
   zh: "简体中文",
-  "zh-Hant": "繁體中文",
-  ja: "日本語",
-  ko: "한국어",
-  es: "Español",
-  fr: "Français",
-  de: "Deutsch",
-  ru: "Русский",
-  pt: "Português",
 };
 
 /** The BCP 47 tag for a UI language: `<html lang>`, which the CSS :lang()
  *  font stacks key off, and the locale for dates and numbers. The boot
  *  script has a copy of this mapping. */
 export function localeOf(lang: Lang): string {
-  if (lang === "zh") return "zh-CN";
-  if (lang === "zh-Hant") return "zh-TW";
-  return lang;
+  return lang === "zh" ? "zh-CN" : lang;
 }
 
 export function isLang(value: unknown): value is Lang {
@@ -45,15 +24,9 @@ export function isLang(value: unknown): value is Lang {
 }
 
 /** The UI language for an OS locale, English when the app lacks it. Chinese
- *  goes by script, else by region: Taiwan, Hong Kong and Macau get Traditional. */
+ *  gets Simplified Chinese whatever its script or region. */
 export function detectLang(locale: string): Lang {
   const tag = locale.toLowerCase().replace(/_/g, "-");
-  const [primary, ...rest] = tag.split("-");
-  if (primary === "zh") {
-    if (rest.includes("hans")) return "zh";
-    if (rest.some((sub) => ["hant", "tw", "hk", "mo"].includes(sub)))
-      return "zh-Hant";
-    return "zh";
-  }
+  const [primary] = tag.split("-");
   return isLang(primary) ? primary : "en";
 }
